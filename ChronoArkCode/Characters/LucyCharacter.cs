@@ -25,6 +25,7 @@ public sealed class LucyCharacter : ModCharacterTemplate<ChronoArkCardPool, Chro
     private const string ImageRoot = $"{Entry.ResPath}/images/characters";
     private const string CharacterScenePath = $"{SceneRoot}/lucy_character.tscn";
     private const string EnergyCounterScenePath = $"{UiSceneRoot}/lucy_energy_counter.tscn";
+    private const string CharSelectBgScenePath = $"{UiSceneRoot}/lucy_char_select_bg.tscn";
     private const string MerchantScenePath = $"{SceneRoot}/lucy_merchant.tscn";
     private const string RestSiteScenePath = $"{SceneRoot}/lucy_rest_site.tscn";
 
@@ -46,8 +47,9 @@ public sealed class LucyCharacter : ModCharacterTemplate<ChronoArkCardPool, Chro
             IconTexturePath: $"{ImageRoot}/lucy_icon.png",
             IconOutlineTexturePath: $"{ImageRoot}/lucy_icon.png",
             IconPath: $"{SceneRoot}/lucy_icon.tscn",
+            CharacterSelectBgPath: CharSelectBgScenePath,
             CharacterSelectIconPath: $"{ImageRoot}/lucy_select.png",
-            CharacterSelectLockedIconPath: $"{ImageRoot}/lucy_select.png",
+            CharacterSelectLockedIconPath: $"{ImageRoot}/lucy_select_locked.png",
             MapMarkerPath: $"{ImageRoot}/lucy_icon.png"));
 
     // 未覆盖的资源（如能量表盘、选人背景、多人手势、拖尾等）继续回退原版静默猎手。

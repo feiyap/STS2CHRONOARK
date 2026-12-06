@@ -1,0 +1,458 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_bg.png" id="1_bg"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_barrier.png" id="2_barrier"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_clock_tower.png" id="3_tower"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_clock_tower_screen1.png" id="4_screen1"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_clock_tower_screen2.png" id="5_screen2"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_clock_tower_screen3.png" id="6_screen3"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_ground.png" id="7_ground"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_lucy_1.png" id="8_lucy"]
+[ext_resource type="Texture2D" path="res://ChronoArk/images/ui/title_bg/title_lucy_ground.png" id="9_lucy_ground"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_clouds"]
+size = Vector2(64, 64)
+
+[sub_resource type="Shader" id="Shader_night_clouds"]
+code = "shader_type canvas_item;
+uniform float u_time = 0.0;
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+    );
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80));
+    for (int i = 0; i < 5; i++) {
+        v += a * noise(p);
+        p = rot * p * 2.02 + vec2(1.7, 9.2);
+        a *= 0.5;
+    }
+    return v;
+}
+
+void fragment() {
+    // 挂在 TextureRect（PlaceholderTexture2D）上，确保 UV 为标准 0..1；
+    // 程序化双层域扭曲暗夜流云：零拼接缝、高对比深蓝黑云团剪影，还原原版主菜单天空。
+    vec2 uv = UV;
+
+    vec2 p1 = vec2(uv.x * 4.5 - u_time * 0.032, uv.y * 3.4);
+    float wx = fbm(p1 + vec2(2.1, 3.7));
+    float wy = fbm(p1 + vec2(5.2, 1.3));
+    vec2 p2 = vec2(uv.x * 7.2 - u_time * 0.052 + (wx - 0.5) * 1.4, uv.y * 5.2 + (wy - 0.5) * 0.9);
+
+    float n1 = fbm(p1 + vec2((wx - 0.5) * 0.8, (wy - 0.5) * 0.5));
+    float n2 = fbm(p2);
+    float n = n1 * 0.62 + n2 * 0.38;
+
+    // 顶部云层厚重，中上部破碎成零散浮云与星空缝隙，下半区完全淡出不挡草坡和露西
+    float top_bias = (1.0 - smoothstep(0.0, 0.34, uv.y)) * 0.14;
+    float vmask = 1.0 - smoothstep(0.14, 0.54, uv.y);
+    float density = smoothstep(0.45, 0.62, n + top_bias) * vmask;
+    float edge = smoothstep(0.39, 0.50, n + top_bias) * (1.0 - smoothstep(0.50, 0.62, n + top_bias)) * vmask;
+
+    // 浓厚暗夜靛黑云体 + 云缘微弱幽蓝过渡
+    vec3 core_col = vec3(0.016, 0.022, 0.058);
+    vec3 edge_col = vec3(0.058, 0.082, 0.185);
+    vec3 final_col = mix(edge_col, core_col, smoothstep(0.15, 0.85, density));
+
+    float alpha = clamp(density * 0.84 + edge * 0.22, 0.0, 0.86);
+    COLOR = vec4(final_col, alpha);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_clouds"]
+shader = SubResource("Shader_night_clouds")
+shader_parameter/u_time = 0.0
+
+[sub_resource type="Shader" id="Shader_barrier_pulse"]
+code = "shader_type canvas_item;
+render_mode blend_add;
+
+uniform float shine_pos : hint_range(-0.8, 2.2) = -0.6;
+uniform float pulse_boost : hint_range(0.0, 3.0) = 0.0;
+
+varying vec4 v_modulate;
+
+void vertex() {
+    v_modulate = COLOR;
+}
+
+void fragment() {
+    vec4 tex = texture(TEXTURE, UV);
+    // title_barrier 网格线自身 alpha 较细（中位约 0.05，交叉星点 0.3~0.8），
+    // 安全规避 pow(0.0, ...) 与 pow(负数, 2.0) 在 Vulkan/SPIR-V 上产生 NaN 的坑，并用 v_modulate 避免重复乘入 COLOR。
+    float line_a = tex.a > 0.001 ? clamp(pow(tex.a, 0.72), 0.0, 1.0) : 0.0;
+
+    // 复刻原版 2DxFX/Standard/Shiny_Reflect 的斜向扫光反射波（用 d*d 替代 pow(d, 2.0) 杜绝负数 NaN）
+    float diag = UV.x * 0.75 + UV.y * 0.45;
+    float d = (diag - shine_pos) * 4.8;
+    float wave = exp(-(d * d));
+
+    // 常态柔和可见（0.42）；间歇触发时整网亮闪 + 明亮青白光波斜向扫过网格线与交叉星点
+    float energy = 0.42 + pulse_boost * (0.95 + wave * 2.60);
+
+    vec3 tint = mix(vec3(0.66, 0.84, 1.0), vec3(0.96, 0.99, 1.0), clamp(wave * pulse_boost, 0.0, 1.0));
+    COLOR = vec4(tex.rgb * tint * energy, line_a) * v_modulate;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_barrier"]
+shader = SubResource("Shader_barrier_pulse")
+shader_parameter/shine_pos = -0.6
+shader_parameter/pulse_boost = 0.0
+
+[sub_resource type="Shader" id="Shader_glitch"]
+code = "shader_type canvas_item;
+uniform float glitch_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float glitch_time = 0.0;
+
+varying vec4 v_modulate;
+
+void vertex() {
+    v_modulate = COLOR;
+}
+
+float rand(vec2 co) {
+    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+    vec2 uv = UV;
+    // 复刻《超时空方舟》原版主菜单时钟塔中下段的轻度方块/水平错位故障效果
+    if (glitch_strength > 0.001 && uv.y > 0.44) {
+        float band = floor(uv.y * 42.0);
+        float rnd = rand(vec2(band, floor(glitch_time * 12.0)));
+        if (rnd > 0.74) {
+            float offset = (rand(vec2(band + 3.1, floor(glitch_time * 12.0))) - 0.5) * 0.022 * glitch_strength;
+            uv.x += offset;
+        }
+    }
+    COLOR = texture(TEXTURE, uv) * v_modulate;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tower_glitch"]
+shader = SubResource("Shader_glitch")
+shader_parameter/glitch_strength = 0.0
+shader_parameter/glitch_time = 0.0
+
+[sub_resource type="GDScript" id="GDScript_title_bg"]
+script/source = "extends Control
+
+@onready var stage: Control = $ViewportStage
+@onready var far_layer: Control = $ViewportStage/FarLayer
+@onready var mid_layer: Control = $ViewportStage/MidLayer
+@onready var near_layer: Control = $ViewportStage/NearLayer
+@onready var clouds: TextureRect = $ViewportStage/FarLayer/NightClouds
+@onready var barrier: TextureRect = $ViewportStage/FarLayer/Barrier
+@onready var tower: TextureRect = $ViewportStage/MidLayer/ClockTower
+@onready var screen1: TextureRect = $ViewportStage/MidLayer/TowerScreen1
+@onready var screen2: TextureRect = $ViewportStage/MidLayer/TowerScreen2
+@onready var screen3: TextureRect = $ViewportStage/MidLayer/TowerScreen3
+@onready var lucy: TextureRect = $ViewportStage/NearLayer/Lucy
+
+var _t: float = 0.0
+var _smooth_mouse: Vector2 = Vector2.ZERO
+var _glitch_timer: float = 1.6
+var _glitch_duration: float = 0.0
+
+# 结界网格间歇性闪烁周期（静默 -> 脉冲闪亮+斜向扫光 -> 静默）
+var _barrier_cooldown: float = 0.7
+var _barrier_flash_t: float = -1.0
+const BARRIER_FLASH_DURATION: float = 1.25
+
+func _ready() -> void:
+	set_process(true)
+	_fit_stage_to_viewport()
+
+func _fit_stage_to_viewport() -> void:
+	if not is_inside_tree() or stage == null:
+		return
+	var vp := get_viewport_rect().size
+	if vp.x <= 1.0 or vp.y <= 1.0:
+		return
+	# 无论 STS2 的 AnimatedBg 容器本身尺寸多大（如 2760x1296 超宽出血容器）或带缩放/偏移，
+	# 始终通过父级全局变换的逆矩阵将 ViewportStage 精确对齐到当前窗口视口 0..vp 的 1:1 空间，
+	# 保证左侧露西与右侧时钟塔+塔顶蓝光束完整落入画面内（1:1 还原图 2 构图）。
+	var gx := get_global_transform()
+	var sx := gx.x.length()
+	var sy := gx.y.length()
+	if sx < 0.0001:
+		sx = 1.0
+	if sy < 0.0001:
+		sy = 1.0
+	stage.scale = Vector2(1.0 / sx, 1.0 / sy)
+	stage.position = gx.affine_inverse() * Vector2.ZERO
+	if not stage.size.is_equal_approx(vp):
+		stage.size = vp
+		far_layer.size = vp + Vector2(36.0, 24.0)
+		mid_layer.size = vp + Vector2(48.0, 32.0)
+		near_layer.size = vp + Vector2(60.0, 36.0)
+
+func _process(delta: float) -> void:
+	if not is_inside_tree() or stage == null:
+		return
+
+	_t += delta
+	_fit_stage_to_viewport()
+
+	var vp := get_viewport_rect().size
+
+	# 1. 程序化暗夜云海平滑流动（零拼接缝）
+	if clouds.material is ShaderMaterial:
+		(clouds.material as ShaderMaterial).set_shader_parameter(\"u_time\", _t)
+
+	# 2. 柔和镜头呼吸 + 轻微鼠标 3D 视差（控制在安全余量内，绝不裁出画面）
+	var mouse_norm := Vector2.ZERO
+	if vp.x > 1.0 and vp.y > 1.0:
+		var mp := get_viewport().get_mouse_position()
+		mouse_norm = Vector2(
+			clampf((mp.x / vp.x - 0.5) * 2.0, -1.0, 1.0),
+			clampf((mp.y / vp.y - 0.5) * 2.0, -1.0, 1.0)
+		)
+	_smooth_mouse = _smooth_mouse.lerp(mouse_norm, clampf(delta * 2.6, 0.0, 1.0))
+
+	var breath := Vector2(sin(_t * 0.36) * 4.5, cos(_t * 0.27) * 3.0)
+	far_layer.position = Vector2(-18.0, -12.0) + breath * 0.45 - _smooth_mouse * Vector2(6.0, 4.0)
+	mid_layer.position = Vector2(-24.0, -16.0) + breath * 0.85 - _smooth_mouse * Vector2(12.0, 7.0)
+	near_layer.position = Vector2(-30.0, -18.0) + breath * 1.25 - _smooth_mouse * Vector2(18.0, 10.0)
+
+	# 露西细微呼吸
+	lucy.position.y = sin(_t * 1.15) * 1.5
+
+	# 3. 结界网格间歇性闪烁 + 斜向光浪扫过（每 2.2~4.0 秒触发一次电子脉冲式闪亮）
+	if barrier.material is ShaderMaterial:
+		var bmat := barrier.material as ShaderMaterial
+		if _barrier_flash_t >= 0.0:
+			_barrier_flash_t += delta
+			var prog := clampf(_barrier_flash_t / BARRIER_FLASH_DURATION, 0.0, 1.0)
+			# 主包络 + 轻度电子微颤，呈现原版结界间歇闪烁质感
+			var envelope := pow(sin(prog * PI), 0.72)
+			var flicker := 0.86 + 0.14 * sin(prog * PI * 6.0)
+			bmat.set_shader_parameter(\"shine_pos\", lerpf(-0.55, 1.85, prog))
+			bmat.set_shader_parameter(\"pulse_boost\", envelope * flicker * 1.50)
+			if prog >= 1.0:
+				_barrier_flash_t = -1.0
+				_barrier_cooldown = randf_range(2.0, 3.4)
+				bmat.set_shader_parameter(\"pulse_boost\", 0.0)
+		else:
+			_barrier_cooldown -= delta
+			bmat.set_shader_parameter(\"pulse_boost\", 0.0)
+			if _barrier_cooldown <= 0.0:
+				_barrier_flash_t = 0.0
+
+	# 4. 时钟塔塔顶冲天蓝光束、轮廓辉光与蓝灯点错峰脉冲（醒目 Additive 发光）
+	screen1.modulate.a = 0.82 + 0.18 * sin(_t * 1.55)
+	screen2.modulate.a = 0.62 + 0.34 * sin(_t * 2.25 + 1.1)
+	screen3.modulate.a = 0.72 + 0.28 * sin(_t * 3.20 + 2.4)
+
+	# 5. 时钟塔偶发轻微水平 Glitch 故障抖动
+	if tower.material is ShaderMaterial:
+		var tmat := tower.material as ShaderMaterial
+		if _glitch_duration > 0.0:
+			_glitch_duration -= delta
+			tmat.set_shader_parameter(\"glitch_strength\", 0.90)
+			tmat.set_shader_parameter(\"glitch_time\", _t)
+			if _glitch_duration <= 0.0:
+				tmat.set_shader_parameter(\"glitch_strength\", 0.0)
+				_glitch_timer = randf_range(2.0, 4.6)
+		else:
+			_glitch_timer -= delta
+			if _glitch_timer <= 0.0:
+				_glitch_duration = randf_range(0.16, 0.36)
+"
+
+[node name="LucyCharSelectBg" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_title_bg")
+
+[node name="ViewportStage" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+clip_contents = true
+
+[node name="DeepNightBase" type="ColorRect" parent="ViewportStage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.032, 0.044, 0.098, 1)
+
+[node name="FarLayer" type="Control" parent="ViewportStage"]
+layout_mode = 0
+offset_left = -18.0
+offset_top = -12.0
+offset_right = 1938.0
+offset_bottom = 1092.0
+mouse_filter = 2
+
+[node name="StarrySky" type="TextureRect" parent="ViewportStage/FarLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NightClouds" type="TextureRect" parent="ViewportStage/FarLayer"]
+material = SubResource("ShaderMaterial_clouds")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("PlaceholderTexture2D_clouds")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Barrier" type="TextureRect" parent="ViewportStage/FarLayer"]
+material = SubResource("ShaderMaterial_barrier")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_barrier")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MidLayer" type="Control" parent="ViewportStage"]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -16.0
+offset_right = 1944.0
+offset_bottom = 1096.0
+mouse_filter = 2
+
+[node name="ClockTower" type="TextureRect" parent="ViewportStage/MidLayer"]
+material = SubResource("ShaderMaterial_tower_glitch")
+modulate = Color(0.88, 0.90, 0.96, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_tower")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TowerScreen1" type="TextureRect" parent="ViewportStage/MidLayer"]
+material = SubResource("CanvasItemMaterial_add")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_screen1")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TowerScreen2" type="TextureRect" parent="ViewportStage/MidLayer"]
+material = SubResource("CanvasItemMaterial_add")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_screen2")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TowerScreen3" type="TextureRect" parent="ViewportStage/MidLayer"]
+material = SubResource("CanvasItemMaterial_add")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_screen3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NearLayer" type="Control" parent="ViewportStage"]
+layout_mode = 0
+offset_left = -30.0
+offset_top = -18.0
+offset_right = 1950.0
+offset_bottom = 1098.0
+mouse_filter = 2
+
+[node name="Ground" type="TextureRect" parent="ViewportStage/NearLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_ground")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Lucy" type="TextureRect" parent="ViewportStage/NearLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_lucy")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="LucyGround" type="TextureRect" parent="ViewportStage/NearLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_lucy_ground")
+expand_mode = 1
+stretch_mode = 6
