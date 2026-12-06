@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://dbfllifvrrk01"
+path="res://.godot/imported/johan.skel-b7139d821fc1e19c0b40b37cfa3f97ae.spskel"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/johan.skel"
+dest_files=["res://.godot/imported/johan.skel-b7139d821fc1e19c0b40b37cfa3f97ae.spskel"]
+
+[params]
+

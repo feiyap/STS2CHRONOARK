@@ -1,0 +1,18 @@
+{
+  "id": "ChronoArk",
+  "name": "ChronoArk / 超时空方舟",
+  "pck_name": "ChronoArk",
+  "author": "ChronoArkMod",
+  "description": "《杀戮尖塔2》超时空方舟模组：新增角色「露西」与五个全新楼层（迷雾庭院、血色公园、白色墓地、圣域、数据空间）及对应敌人与事件。",
+  "version": "0.1.0",
+  "has_pck": true,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "min_game_version": "0.113.0",
+  "dependencies": [
+    {
+      "id": "STS2-RitsuLib",
+      "min_version": "0.6.11"
+    }
+  ]
+}

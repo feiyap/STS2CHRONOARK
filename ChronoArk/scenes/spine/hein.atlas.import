@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://b7hbmejc07gny"
+path="res://.godot/imported/hein.atlas-27a45fc8c70c2673928671d37d1ff455.spatlas"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/hein.atlas"
+dest_files=["res://.godot/imported/hein.atlas-27a45fc8c70c2673928671d37d1ff455.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

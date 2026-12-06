@@ -1,0 +1,21 @@
+{
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.title": "Lucy",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.titleObject": "Lucy",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.description": "Navigator of the Chrono Ark investigation team.\nSeeks the truth of the Ark across the Black Fog and endless time loops.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.aromaPrinciple": "[sine][blue]This time, we will rewrite the ending...[/blue][/sine]",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.banter.alive.endTurnPing": "Ready for the next turn.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.banter.dead.endTurnPing": "Time has not stopped yet...",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.cardsModifierTitle": "Lucy Cards",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.cardsModifierDescription": "Lucy's cards now appear in rewards and shops.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.eventDeathPrevention": "...The Ark still answers me...",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.goldMonologue": "Enough gold to resupply the whole team.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.possessiveAdjective": "her",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.pronounObject": "her",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.pronounPossessive": "hers",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.pronounSubject": "she",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.unlockText": "Complete a run as [pink]{Prerequisite}[/pink] to unlock this character.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.selectMessage": "Select Lucy.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.victoryMessage": "Beyond the Black Fog and time loop, Lucy reaches the end of the Ark.",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.defeatMessage": "The hourglass turns once more...",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.flavor": "The hands of the Ark keep turning."
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://cqkv3cokfdub3"
+path="res://.godot/imported/hein.skel-a77ce2c9e876ac46f9561d9cf426952e.spskel"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/hein.skel"
+dest_files=["res://.godot/imported/hein.skel-a77ce2c9e876ac46f9561d9cf426952e.spskel"]
+
+[params]
+

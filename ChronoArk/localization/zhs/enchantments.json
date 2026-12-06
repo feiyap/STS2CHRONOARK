@@ -1,0 +1,17 @@
+{
+  "CHRONO_ARK_ENCHANTMENT_REPLENISH_ARROWS_ENCHANTMENT.title": "补充箭矢",
+  "CHRONO_ARK_ENCHANTMENT_REPLENISH_ARROWS_ENCHANTMENT.description": "获得[gold]保留[/gold]、[gold]消耗[/gold]。打出时获得 1 层[gold]补充箭矢[/gold]。",
+  "CHRONO_ARK_ENCHANTMENT_REPLENISH_ARROWS_ENCHANTMENT.extraCardText": "打出时获得 1 层[gold]补充箭矢[/gold]。",
+  "CHRONO_ARK_ENCHANTMENT_CRUSHING_MODULE_ENCHANTMENT.title": "粉碎模块",
+  "CHRONO_ARK_ENCHANTMENT_CRUSHING_MODULE_ENCHANTMENT.description": "回合结束时若仍在[gold]手牌[/gold]中，石魔将在下回合释放[gold]粉碎[/gold]。",
+  "CHRONO_ARK_ENCHANTMENT_CRUSHING_MODULE_ENCHANTMENT.extraCardText": "回合结束留手触发石魔[gold]粉碎[/gold]。",
+  "CHRONO_ARK_ENCHANTMENT_ENHANCE_MODULE_ENCHANTMENT.title": "强化模块",
+  "CHRONO_ARK_ENCHANTMENT_ENHANCE_MODULE_ENCHANTMENT.description": "打出时，从 3 张随机牌中选择 1 张加入[gold]手牌[/gold]，且其在本场战斗耗能减少1。",
+  "CHRONO_ARK_ENCHANTMENT_ENHANCE_MODULE_ENCHANTMENT.extraCardText": "打出时 3 选 1 获得耗能减少1的牌。",
+  "CHRONO_ARK_ENCHANTMENT_STARLIGHT_ENCHANTMENT.title": "星辉",
+  "CHRONO_ARK_ENCHANTMENT_STARLIGHT_ENCHANTMENT.description": "此牌位于[gold]抽牌堆[/gold]或[gold]弃牌堆[/gold]中时，视作耗能增加 [blue]{Amount}[/blue]（抽入[gold]手牌[/gold]后不影响打出费用）。",
+  "CHRONO_ARK_ENCHANTMENT_STARLIGHT_ENCHANTMENT.extraCardText": "位于牌堆中时视作耗能 +[blue]{Amount}[/blue]。",
+  "CHRONO_ARK_ENCHANTMENT_LUNAR_BLESSING_ENCHANTMENT.title": "月之祝福",
+  "CHRONO_ARK_ENCHANTMENT_LUNAR_BLESSING_ENCHANTMENT.description": "本场战斗内耗能增加 2，且额外释放 [blue]{Amount}[/blue] 次。",
+  "CHRONO_ARK_ENCHANTMENT_LUNAR_BLESSING_ENCHANTMENT.extraCardText": "额外释放 [blue]{Amount}[/blue] 次。"
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://dflvnyy086wlc"
+path="res://.godot/imported/lucy.skel-baa4bedba8c068a159bbd0b49a87ac9a.spskel"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/lucy.skel"
+dest_files=["res://.godot/imported/lucy.skel-baa4bedba8c068a159bbd0b49a87ac9a.spskel"]
+
+[params]
+

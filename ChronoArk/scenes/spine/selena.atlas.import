@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://c64uqph1elead"
+path="res://.godot/imported/selena.atlas-0c0e5a57f0e40f2093b42bc4f5bf8f92.spatlas"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/selena.atlas"
+dest_files=["res://.godot/imported/selena.atlas-0c0e5a57f0e40f2093b42bc4f5bf8f92.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

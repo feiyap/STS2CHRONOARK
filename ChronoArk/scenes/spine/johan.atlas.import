@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://camiu0baw4qrm"
+path="res://.godot/imported/johan.atlas-306c9118589ca694ac92e3c8b1f17cc7.spatlas"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/johan.atlas"
+dest_files=["res://.godot/imported/johan.atlas-306c9118589ca694ac92e3c8b1f17cc7.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

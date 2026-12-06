@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://c6hak4hdldaom"
+path="res://.godot/imported/lucy.atlas-0669c9c80c8b8a2dc1214b8da047c845.spatlas"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/lucy.atlas"
+dest_files=["res://.godot/imported/lucy.atlas-0669c9c80c8b8a2dc1214b8da047c845.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

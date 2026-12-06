@@ -1,0 +1,21 @@
+{
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.title": "露西",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.titleObject": "露西",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.description": "超时空方舟调查团的领航员。\n在黑雾与循环的时间中，与伙伴们一同追寻方舟的真相。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.aromaPrinciple": "[sine][blue]这一次，一定能改写结局……[/blue][/sine]",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.banter.alive.endTurnPing": "准备进入下一回合。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.banter.dead.endTurnPing": "时间还没有彻底静止……",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.cardsModifierTitle": "露西卡牌",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.cardsModifierDescription": "露西的卡牌现在会出现在奖励和商店中。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.eventDeathPrevention": "……方舟还在回应我……",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.goldMonologue": "这些金币足以补给整支调查团。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.possessiveAdjective": "她的",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.pronounObject": "她",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.pronounPossessive": "她的",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.pronounSubject": "她",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.unlockText": "使用[pink]{Prerequisite}[/pink]进行一局游戏来解锁这个角色。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.selectMessage": "选择露西。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.victoryMessage": "穿过黑雾与时间循环，露西终于抵达了方舟的彼端。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.defeatMessage": "沙漏再度倒转……下一次一定会更好。",
+  "CHRONO_ARK_CHARACTER_LUCY_CHARACTER.flavor": "方舟的指针仍在悄然转动。"
+}

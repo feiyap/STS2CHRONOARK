@@ -1,0 +1,51 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://ChronoArk/scenes/spine/lucy.tres" id="1_lucy"]
+
+[node name="LucyCharacterRestSite" type="Node2D"]
+
+[node name="Visuals" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("1_lucy")
+preview_skin = "skin_1"
+preview_animation = "Rest"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(180, 115)
+scale = Vector2(0.65, 0.65)
+
+[node name="ControlRoot" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+
+[node name="SelectionReticle" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 90.0
+offset_top = -170.0
+offset_right = 270.0
+offset_bottom = 120.0
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 90.0
+offset_top = -170.0
+offset_right = 270.0
+offset_bottom = 120.0
+
+[node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 250.0
+offset_top = -170.0
+offset_right = 250.0
+offset_bottom = -170.0
+
+[node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 90.0
+offset_top = -170.0
+offset_right = 90.0
+offset_bottom = -170.0

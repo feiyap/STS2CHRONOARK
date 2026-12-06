@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://ChronoArk/scenes/spine/lucy.tres" id="1_lucy"]
+
+[node name="LucyCharacterMerchant" type="SpineSprite"]
+skeleton_data_res = ExtResource("1_lucy")
+preview_skin = "skin_1"
+preview_animation = "standing"
+preview_frame = false
+preview_time = 0.0
+scale = Vector2(0.65, 0.65)

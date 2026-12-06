@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://wmi7n6oblrgx"
+path="res://.godot/imported/selena.skel-874d12869c575f88f68a60b89f513bc1.spskel"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/selena.skel"
+dest_files=["res://.godot/imported/selena.skel-874d12869c575f88f68a60b89f513bc1.spskel"]
+
+[params]
+

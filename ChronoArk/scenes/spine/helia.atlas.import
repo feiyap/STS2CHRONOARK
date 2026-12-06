@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://dauewqwlxqfq6"
+path="res://.godot/imported/helia.atlas-e34e7ad9a18d0906d6ef57f38abb7004.spatlas"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/helia.atlas"
+dest_files=["res://.godot/imported/helia.atlas-e34e7ad9a18d0906d6ef57f38abb7004.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

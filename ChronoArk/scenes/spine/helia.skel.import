@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://d0h5dd5qly5tr"
+path="res://.godot/imported/helia.skel-61209bc25af0472931ec7c3162a8d014.spskel"
+
+[deps]
+
+source_file="res://ChronoArk/scenes/spine/helia.skel"
+dest_files=["res://.godot/imported/helia.skel-61209bc25af0472931ec7c3162a8d014.spskel"]
+
+[params]
+

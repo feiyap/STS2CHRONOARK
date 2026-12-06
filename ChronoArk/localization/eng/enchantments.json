@@ -1,0 +1,17 @@
+{
+  "CHRONO_ARK_ENCHANTMENT_REPLENISH_ARROWS_ENCHANTMENT.title": "Replenish Arrows",
+  "CHRONO_ARK_ENCHANTMENT_REPLENISH_ARROWS_ENCHANTMENT.description": "Gains [gold]Retain[/gold] and [gold]Exhaust[/gold]. Gain 1 [gold]Replenish Arrows[/gold] when played.",
+  "CHRONO_ARK_ENCHANTMENT_REPLENISH_ARROWS_ENCHANTMENT.extraCardText": "Gain 1 [gold]Replenish Arrows[/gold] when played.",
+  "CHRONO_ARK_ENCHANTMENT_CRUSHING_MODULE_ENCHANTMENT.title": "Crushing Module",
+  "CHRONO_ARK_ENCHANTMENT_CRUSHING_MODULE_ENCHANTMENT.description": "If still in [gold]Hand[/gold] at end of turn, the Golem uses [gold]Crush[/gold] next turn.",
+  "CHRONO_ARK_ENCHANTMENT_CRUSHING_MODULE_ENCHANTMENT.extraCardText": "Triggers Golem [gold]Crush[/gold] if left in Hand.",
+  "CHRONO_ARK_ENCHANTMENT_ENHANCE_MODULE_ENCHANTMENT.title": "Enhance Module",
+  "CHRONO_ARK_ENCHANTMENT_ENHANCE_MODULE_ENCHANTMENT.description": "When played, choose 1 of 3 random cards to add to [gold]Hand[/gold]; it costs 1 less this combat.",
+  "CHRONO_ARK_ENCHANTMENT_ENHANCE_MODULE_ENCHANTMENT.extraCardText": "On play, choose 1 of 3 cards costing 1 less.",
+  "CHRONO_ARK_ENCHANTMENT_STARLIGHT_ENCHANTMENT.title": "Starlight",
+  "CHRONO_ARK_ENCHANTMENT_STARLIGHT_ENCHANTMENT.description": "While in your [gold]Draw Pile[/gold] or [gold]Discard Pile[/gold], counts as costing [blue]{Amount}[/blue] more (does not affect hand play cost).",
+  "CHRONO_ARK_ENCHANTMENT_STARLIGHT_ENCHANTMENT.extraCardText": "Counts as +[blue]{Amount}[/blue] cost in Draw/Discard Pile.",
+  "CHRONO_ARK_ENCHANTMENT_LUNAR_BLESSING_ENCHANTMENT.title": "Lunar Blessing",
+  "CHRONO_ARK_ENCHANTMENT_LUNAR_BLESSING_ENCHANTMENT.description": "Costs 2 more this combat and plays [blue]{Amount}[/blue] additional time(s).",
+  "CHRONO_ARK_ENCHANTMENT_LUNAR_BLESSING_ENCHANTMENT.extraCardText": "Plays [blue]{Amount}[/blue] additional time(s)."
+}
