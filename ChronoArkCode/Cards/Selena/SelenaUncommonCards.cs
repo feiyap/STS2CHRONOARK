@@ -30,7 +30,7 @@ public sealed class SelenaFullMoonHalo()
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var healAmount = (int)DynamicVars.Heal.BaseValue;
+        var healAmount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         var alivePets = ChronoArkPartyService.GetAlivePetCreatures(Owner);
         if (alivePets.Count > 0)
         {
@@ -126,6 +126,11 @@ public sealed class SelenaBloodMoon()
         HoverTipFactory.FromPower<LunarCurtainPower>()
     ];
 
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && Owner != null
+        && (CombatState.HittableEnemies.Any(e => e.IsAlive && e.HasPower<SolarFlamePower>())
+            || ChronoArkPartyService.GetAlivePetCreatures(Owner).Any(p => p.HasPower<LunarCurtainPower>()));
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var burningEnemies = (CombatState?.HittableEnemies ?? [])
@@ -143,7 +148,7 @@ public sealed class SelenaBloodMoon()
                 cardPlay);
         }
 
-        var healAmount = (int)DynamicVars.Heal.BaseValue;
+        var healAmount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         var curtainAllies = ChronoArkPartyService.GetAlivePetCreatures(Owner)
             .Where(p => p.HasPower<LunarCurtainPower>())
             .ToList();
@@ -182,7 +187,7 @@ public sealed class SelenaMoonRing()
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var caster = CardOwnerService.GetEffectiveCasterCreature(this) ?? Owner.Creature;
-        var healAmount = (int)DynamicVars.Heal.BaseValue;
+        var healAmount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         var neighbors = TwinsDeckHelper.GetAdjacentInvestigators(Owner, cardPlay.Target);
         foreach (var ally in neighbors)
         {
@@ -211,7 +216,7 @@ public sealed class SelenaMoonRing()
         }
         else if (cardPlay.Target != null && cardPlay.Target.IsAlive)
         {
-            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 2m, caster, this);
+            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 1m, caster, this);
         }
     }
 
@@ -278,6 +283,8 @@ public sealed class SelenaBlackMoon()
 public sealed class SelenaMeteorShower()
     : SelenaCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(6, ValueProp.Move),
@@ -301,7 +308,7 @@ public sealed class SelenaMeteorShower()
 
         var extraHits = Math.Clamp(topCost, 0, 3);
         var baseDmg = DynamicVars.Damage.BaseValue;
-        var healPerHit = (int)DynamicVars.Heal.BaseValue;
+        var healPerHit = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
 
         await DamageCmd.Attack(baseDmg)
             .FromCard(this, cardPlay)

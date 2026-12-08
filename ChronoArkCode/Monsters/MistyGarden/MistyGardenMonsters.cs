@@ -91,6 +91,7 @@ public sealed class TripleHedgehogMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class MageStatueMonster : MistyMonsterBase
 {
+    protected override float TargetVisualHeight => 275f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 23, 21);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 27, 25);
     private static int SparkDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 6, 5);
@@ -126,6 +127,7 @@ public sealed class MageStatueMonster : MistyMonsterBase
 public sealed class SoldierStatueMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
+    protected override float TargetVisualHeight => 345f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 44, 40);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 48, 44);
     private static int BashDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 10, 8);
@@ -195,6 +197,7 @@ public sealed class MaidDollMonster : MistyMonsterBase
 public sealed class ButlerDollMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
+    protected override float TargetVisualHeight => 335f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 44, 40);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 48, 44);
     private static int EtiquetteBlock => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 10, 8);
@@ -232,6 +235,7 @@ public sealed class ButlerDollMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class ApprenticeMaidMonster : MistyMonsterBase
 {
+    protected override float TargetVisualHeight => 280f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 21, 19);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 24, 22);
     private static int SweepDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 6, 5);
@@ -254,6 +258,7 @@ public sealed class ApprenticeMaidMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class PossessedTableMonster : MistyMonsterBase
 {
+    protected override float TargetVisualHeight => 245f;
     public bool StartWithTea { get; set; }
 
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 19, 17);
@@ -295,6 +300,7 @@ public sealed class PossessedTableMonster : MistyMonsterBase
 public sealed class CarpenterDollMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
+    protected override float TargetVisualHeight => 405f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 102, 94);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 110, 100);
     private static int HammerDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 13, 11);
@@ -340,6 +346,7 @@ public sealed class CarpenterDollMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class PharosWarriorMonster : MistyMonsterBase
 {
+    protected override float TargetVisualHeight => 325f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 34, 30);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 38, 34);
     private static int SlashDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 5, 4);
@@ -361,6 +368,7 @@ public sealed class PharosWarriorMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class PharosMageMonster : MistyMonsterBase
 {
+    protected override float TargetVisualHeight => 295f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 29, 26);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 33, 30);
     private static int FlameDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 10, 8);
@@ -384,6 +392,7 @@ public sealed class PharosMageMonster : MistyMonsterBase
 public sealed class PharosTankMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
+    protected override float TargetVisualHeight => 355f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 46, 42);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 50, 46);
     private static int AxeDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 12, 10);
@@ -411,6 +420,7 @@ public sealed class PharosTankMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class PharosHealerMonster : MistyMonsterBase
 {
+    protected override float TargetVisualHeight => 295f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 29, 26);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 32, 29);
     private static int SingleHeal => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 12, 10);
@@ -455,7 +465,7 @@ public sealed class PharosHealerMonster : MistyMonsterBase
 public sealed class CerberusMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
-    protected override float TargetVisualHeight => 370f;
+    protected override float TargetVisualHeight => 395f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 112, 102);
     public override int MaxInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 118, 108);
     private static int DoubleBiteDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, 8, 7);

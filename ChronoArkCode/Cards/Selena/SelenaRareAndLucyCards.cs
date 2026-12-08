@@ -100,7 +100,7 @@ public sealed class SelenaLunarSea()
 
         if (cardPlay.Target != null && cardPlay.Target.IsAlive)
         {
-            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 2m, caster, this);
+            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 1m, caster, this);
         }
 
         await PowerCmd.Apply<LunarSeaPower>(
@@ -110,7 +110,7 @@ public sealed class SelenaLunarSea()
             caster,
             this);
 
-        var healAmount = (int)DynamicVars.Heal.BaseValue;
+        var healAmount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         var others = ChronoArkPartyService.GetAlivePetCreatures(Owner)
             .Where(p => p != cardPlay.Target)
             .ToList();
@@ -141,7 +141,7 @@ public sealed class SelenaTearsOfTheMoon()
         new HealVar(6)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, .. base.CanonicalKeywords];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
@@ -149,9 +149,30 @@ public sealed class SelenaTearsOfTheMoon()
         HoverTipFactory.FromCard<TwinsSelenerion>()
     ];
 
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            var hand = Owner?.PlayerCombatState?.Hand?.Cards;
+            if (CombatState == null || hand == null)
+                return false;
+
+            for (var i = 0; i < hand.Count; i++)
+            {
+                if (hand[i] != this)
+                    continue;
+
+                return (i > 0 && hand[i - 1] is HeliaTearsOfTheSun)
+                    || (i + 1 < hand.Count && hand[i + 1] is HeliaTearsOfTheSun);
+            }
+
+            return false;
+        }
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var healAmount = (int)DynamicVars.Heal.BaseValue;
+        var healAmount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         var alivePets = ChronoArkPartyService.GetAlivePetCreatures(Owner);
         if (alivePets.Count > 0)
         {

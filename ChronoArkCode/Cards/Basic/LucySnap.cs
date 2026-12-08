@@ -22,6 +22,9 @@ public sealed class LucySnap()
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && Owner?.PlayerCombatState is { Energy: 0 };
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (Owner.PlayerCombatState is { Energy: 0 })

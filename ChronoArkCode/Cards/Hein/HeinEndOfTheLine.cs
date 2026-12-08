@@ -28,6 +28,22 @@ public sealed class HeinEndOfTheLine()
         new DynamicVar(SelfBonusKey, 10m)
     ];
 
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            if (CombatState == null || Owner == null)
+                return false;
+
+            var (cur, max) = ChronoArkPartyService.GetHeinHpSnapshot(Owner);
+            if (max > 0 && cur * 2 <= max)
+                return true;
+
+            return CombatState.HittableEnemies.Any(e =>
+                e.IsAlive && ((e.MaxHp > 0 && e.CurrentHp * 2 < e.MaxHp) || e.Powers.Any(p => p.Type == PowerType.Debuff)));
+        }
+    }
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);

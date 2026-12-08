@@ -21,7 +21,7 @@ public sealed class JohanMirage()
     {
         // 持续本回合 + 下回合（共 2 回合结束时归零），施加在约翰 Pet 身上。
         var caster = CardOwnerService.GetEffectiveCasterCreature(this) ?? Owner.Creature;
-        await PowerCmd.Apply<MiragePower>(choiceContext, caster, 2m, caster, this);
+        await PowerCmd.Apply<MiragePower>(choiceContext, caster, 1m, caster, this);
     }
 
     protected override void OnUpgrade()

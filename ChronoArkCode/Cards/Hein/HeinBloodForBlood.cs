@@ -17,6 +17,8 @@ namespace ChronoArk.Cards.Hein;
 public sealed class HeinBloodForBlood()
     : HeinCardBase(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     [SavedProperty]
     public int PermanentBonusDamage { get; set; }
 
@@ -25,7 +27,7 @@ public sealed class HeinBloodForBlood()
         new DamageVar(7, ValueProp.Move)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, .. base.CanonicalKeywords];
 
     public void AddPermanentLostHpBonus(int lostAmount, int maxBonusCap)
     {

@@ -19,6 +19,8 @@ namespace ChronoArk.Cards.Helia;
 public sealed class HeliaBurn()
     : HeliaCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(7, ValueProp.Move),
@@ -108,6 +110,8 @@ public sealed class HeliaFlameEruption()
 public sealed class HeliaBlackSun()
     : HeliaCardBase(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     private const string PerCostKey = "PerCostDamage";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>

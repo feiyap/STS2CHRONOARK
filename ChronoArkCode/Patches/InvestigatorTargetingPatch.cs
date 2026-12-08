@@ -113,15 +113,27 @@ public sealed class InvestigatorTargetAllowedCreaturePatch : IPatchMethod
 
     public static bool Prefix(Creature creature, ref bool __result)
     {
-        if (InvestigatorTargetManagerTrackPatch.ActiveTargetingCard is not IInvestigatorTargetCard)
+        var card = InvestigatorTargetManagerTrackPatch.ActiveTargetingCard;
+        if (card == null)
             return true;
 
-        var card = InvestigatorTargetManagerTrackPatch.ActiveTargetingCard;
-        __result = creature != null
-            && creature.IsAlive
-            && creature.PetOwner == card.Owner
-            && creature.Monster is InvestigatorPetMonsterBase;
-        return false;
+        if (card is IInvestigatorTargetCard)
+        {
+            __result = creature != null
+                && creature.IsAlive
+                && creature.PetOwner == card.Owner
+                && creature.Monster is InvestigatorPetMonsterBase;
+            return false;
+        }
+
+        // 存在存活「嘲讽」敌人时，普通单体攻击牌直接禁止指向非嘲讽敌人（不出现选中框、不吸附瞄准箭头）。
+        if (TauntTargetingPatch.IsBlockedByTaunt(card, creature))
+        {
+            __result = false;
+            return false;
+        }
+
+        return true;
     }
 }
 
@@ -142,11 +154,79 @@ public sealed class InvestigatorTargetControllerPatch : IPatchMethod
 
     public static bool Prefix(NControllerCardPlay __instance, TargetType targetType, ref Task __result)
     {
-        if (__instance.Card is not IInvestigatorTargetCard)
-            return true;
+        var card = __instance.Card;
+        if (card is IInvestigatorTargetCard)
+        {
+            __result = SingleInvestigatorTargetingAsync(__instance, targetType);
+            return false;
+        }
 
-        __result = SingleInvestigatorTargetingAsync(__instance, targetType);
-        return false;
+        if (card != null
+            && targetType == TargetType.AnyEnemy
+            && card.Type == CardType.Attack
+            && card is not IIgnoreTauntCard { IgnoresTaunt: true }
+            && card.CombatState?.HittableEnemies.Any(e => e.IsAlive && e.HasPower<Powers.TauntPower>()) == true)
+        {
+            __result = SingleTauntEnemyTargetingAsync(__instance, targetType);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static async Task SingleTauntEnemyTargetingAsync(NControllerCardPlay play, TargetType targetType)
+    {
+        var card = play.Card;
+        var combatRoom = NCombatRoom.Instance;
+        if (card == null || combatRoom == null || play.CardNode == null)
+        {
+            play.CancelPlayCard();
+            return;
+        }
+
+        var nodes = (card.CombatState?.HittableEnemies ?? [])
+            .Where(c => c.IsAlive && !TauntTargetingPatch.IsBlockedByTaunt(card, c))
+            .Select(c => combatRoom.GetCreatureNode(c))
+            .OfType<NCreature>()
+            .Where(n => n.IsVisible())
+            .ToList();
+
+        if (nodes.Count == 0)
+        {
+            play.CancelPlayCard();
+            return;
+        }
+
+        var targetManager = NTargetManager.Instance;
+        targetManager.Connect(NTargetManager.SignalName.CreatureHovered, play._onCreatureHoverCallable);
+        targetManager.Connect(NTargetManager.SignalName.CreatureUnhovered, play._onCreatureUnhoverCallable);
+        play._signalsConnected = true;
+
+        try
+        {
+            targetManager.StartTargeting(
+                targetType,
+                play.CardNode,
+                TargetMode.Controller,
+                () => !GodotObject.IsInstanceValid(play) || NControllerManager.Instance?.IsUsingDirectionalNavigation != true,
+                null);
+            combatRoom.RestrictControllerNavigation(nodes.Select(n => n.Hitbox));
+            nodes[0].Hitbox.GrabFocus();
+            var selected = await targetManager.SelectionFinished() as NCreature;
+            combatRoom.EnableControllerNavigation();
+
+            if (GodotObject.IsInstanceValid(play))
+            {
+                if (selected != null)
+                    play.TryPlayCard(selected.Entity);
+                else
+                    play.CancelPlayCard();
+            }
+        }
+        finally
+        {
+            play.DisconnectTargetingSignals();
+        }
     }
 
     private static async Task SingleInvestigatorTargetingAsync(NControllerCardPlay play, TargetType targetType)

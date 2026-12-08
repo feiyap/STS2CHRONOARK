@@ -26,6 +26,18 @@ public sealed class LucyShowdown()
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
 
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            if (CombatState == null || Owner == null)
+                return false;
+
+            var suits = ChronoArkCombatTracker.For(Owner).GetLastPlayedSuits(IsUpgraded ? 4 : 2);
+            return EvaluatePokerTier(suits, IsUpgraded) >= PokerTier.Pair;
+        }
+    }
+
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
         new HoverTip(

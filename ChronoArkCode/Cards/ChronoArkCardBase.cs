@@ -1,7 +1,10 @@
 using ChronoArk.Assets;
 using ChronoArk.Investigators;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Saves.Runs;
+using STS2RitsuLib.Keywords;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace ChronoArk.Cards;
@@ -58,9 +61,44 @@ public abstract class ChronoArkCardBase(
     public string? EffectiveOwnerInvestigatorId => CardOwnerService.GetOwnerInvestigatorId(this);
 
     /// <summary>
-    /// 是否无视敌方「嘲讽」被动的目标限制（为后续「无视嘲讽」攻击牌预留）。
+    /// 是否无视敌方「嘲讽」被动的目标限制。
     /// </summary>
     public virtual bool IgnoresTaunt => false;
+
+    /// <summary>
+    /// 是否带有「治疗」关键词（默认对所有声明了 <see cref="HealVar" /> 的卡牌自动附加）。
+    /// </summary>
+    protected virtual bool HasHealKeyword => CanonicalVars.OfType<HealVar>().Any();
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords
+    {
+        get
+        {
+            if (IgnoresTaunt && ModKeywordRegistry.TryGetCardKeyword(ChronoArkKeywordRegistrations.IgnoreTauntId, out var ignoreTauntKw))
+                yield return ignoreTauntKw;
+
+            if (HasHealKeyword && ModKeywordRegistry.TryGetCardKeyword(ChronoArkKeywordRegistrations.HealId, out var healKw))
+                yield return healKw;
+        }
+    }
+
+    /// <summary>
+    /// 获取本卡牌有效持有者（对应调查员 Pet，露西牌则为露西本体）当前的「敏捷」层数，用于治疗量加成。
+    /// </summary>
+    public int GetCardDexterityBonus()
+    {
+        if (IsCanonical || Owner == null)
+            return 0;
+
+        var caster = CardOwnerService.GetEffectiveCasterCreature(this) ?? Owner.Creature;
+        return caster?.GetPowerAmount<DexterityPower>() ?? 0;
+    }
+
+    /// <summary>
+    /// 计算叠加卡牌持有者「敏捷」加成后的实际治疗量（下限为 0）。
+    /// </summary>
+    public int GetEffectiveHealAmount(decimal baseAmount) =>
+        Math.Max(0, (int)baseAmount + GetCardDexterityBonus());
 
     public override CardAssetProfile AssetProfile => ChronoArkAssetHelper.Card(GetType().Name, Type);
 }

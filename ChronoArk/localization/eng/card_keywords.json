@@ -1,0 +1,6 @@
+{
+  "CHRONO_ARK_KEYWORD_IGNORE_TAUNT.title": "Ignore Taunt",
+  "CHRONO_ARK_KEYWORD_IGNORE_TAUNT.description": "Can target any enemy, ignoring [gold]Taunt[/gold].",
+  "CHRONO_ARK_KEYWORD_HEAL.title": "Heal",
+  "CHRONO_ARK_KEYWORD_HEAL.description": "Restores HP to an Investigator (100% within [gold]Pain Gauge[/gold], 33% beyond it). Scales with the card owner's [gold]Dexterity[/gold]."
+}

@@ -19,7 +19,7 @@ public sealed class ChronoBasicHeal()
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var amount = (int)DynamicVars.Heal.BaseValue;
+        var amount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         await ChronoArkPartyService.HealInvestigatorTargetAsync(choiceContext, Owner, cardPlay.Target, amount);
     }
 

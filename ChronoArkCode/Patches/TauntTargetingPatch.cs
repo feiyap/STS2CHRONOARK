@@ -25,6 +25,27 @@ public sealed class TauntTargetingPatch : IPatchMethod
         new(typeof(CardModel), nameof(CardModel.IsValidTarget))
     ];
 
+    internal static bool IsBlockedByTaunt(CardModel card, Creature? target)
+    {
+        if (target == null)
+            return false;
+
+        if (card.Type != CardType.Attack || card.TargetType != TargetType.AnyEnemy)
+            return false;
+
+        if (target.Side != CombatSide.Enemy || target.CombatState == null)
+            return false;
+
+        if (card is IIgnoreTauntCard { IgnoresTaunt: true })
+            return false;
+
+        if (target.HasPower<TauntPower>())
+            return false;
+
+        return target.CombatState.HittableEnemies
+            .Any(e => e.IsAlive && e.HasPower<TauntPower>());
+    }
+
     public static void Postfix(CardModel __instance, Creature? target, ref bool __result)
     {
         if (!__result || target == null)
@@ -40,22 +61,7 @@ public sealed class TauntTargetingPatch : IPatchMethod
             return;
         }
 
-        if (__instance.Type != CardType.Attack || __instance.TargetType != TargetType.AnyEnemy)
-            return;
-
-        if (target.Side != CombatSide.Enemy || target.CombatState == null)
-            return;
-
-        if (__instance is IIgnoreTauntCard { IgnoresTaunt: true })
-            return;
-
-        if (target.HasPower<TauntPower>())
-            return;
-
-        var hasAliveTauntEnemy = target.CombatState.HittableEnemies
-            .Any(e => e.IsAlive && e.HasPower<TauntPower>());
-
-        if (hasAliveTauntEnemy)
+        if (IsBlockedByTaunt(__instance, target))
         {
             __result = false;
         }

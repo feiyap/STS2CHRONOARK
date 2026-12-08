@@ -18,6 +18,8 @@ namespace ChronoArk.Cards.Johan;
 public sealed class JohanTempest()
     : JohanCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(5, ValueProp.Move),

@@ -26,6 +26,9 @@ public sealed class JohanExplosiveArrow()
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
 
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && Owner != null && ChronoArkCombatTracker.For(Owner).CloseRangeShotsRecentTwoTurns > 0;
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);

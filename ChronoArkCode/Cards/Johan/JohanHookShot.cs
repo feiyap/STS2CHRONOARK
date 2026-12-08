@@ -16,10 +16,17 @@ namespace ChronoArk.Cards.Johan;
 public sealed class JohanHookShot()
     : JohanCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(9, ValueProp.Move)
     ];
+
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null
+        && CombatState.HittableEnemies.Any(e => e.IsAlive && e.HasPower<MinionPower>())
+        && CombatState.HittableEnemies.Any(e => e.IsAlive && !e.HasPower<MinionPower>());
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

@@ -60,12 +60,13 @@ public sealed class TripleHedgehogPower : ModPowerTemplate
     }
 }
 
-/// <summary>一杯热茶：下次受到攻击伤害时，将本次造成伤害的 50% 转化为治疗攻击者，触发后解除。</summary>
+/// <summary>一杯热茶：固定 1 层、持续 1 回合；下次受到攻击伤害时，将本次造成伤害的 50% 转化为治疗攻击者，触发后解除。</summary>
 [RegisterPower]
-public sealed class HotTeaPower : ModPowerTemplate
+public sealed class HotTeaPower : TimedStackPowerBase
 {
+    protected override int DefaultDurationTurns => 1;
+    protected override int? GetMaxStacks() => 1;
     public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Single;
     public override PowerAssetProfile AssetProfile => ChronoArk.Assets.ChronoArkAssetHelper.Power(nameof(HotTeaPower), "regeneration");
 
     public override async Task AfterDamageReceived(
@@ -166,12 +167,12 @@ public sealed class AbsoluteDefensePower : ModPowerTemplate
     }
 }
 
-/// <summary>出血：痛苦减益，回合开始受到等同于层数的伤害，随后层数 -1。</summary>
+/// <summary>出血：痛苦减益，持续 4 回合；回合开始受到等同于层数的痛苦伤害。</summary>
 [RegisterPower]
-public sealed class BleedPower : ModPowerTemplate
+public sealed class BleedPower : TimedStackPowerBase
 {
+    protected override int DefaultDurationTurns => 4;
     public override PowerType Type => PowerType.Debuff;
-    public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerAssetProfile AssetProfile => ChronoArk.Assets.ChronoArkAssetHelper.Power(nameof(BleedPower), "poison");
 
     public override async Task BeforeSideTurnStart(
@@ -184,38 +185,18 @@ public sealed class BleedPower : ModPowerTemplate
             return;
 
         Flash();
-        await CreatureCmd.Damage(
-            choiceContext,
-            Owner,
-            Amount,
-            ValueProp.Unblockable | ValueProp.Unpowered,
-            null,
-            null);
-
-        await PowerCmd.Decrement(this);
+        await PainDamageService.DealPainDamageAsync(choiceContext, Owner, Amount);
     }
 }
 
-/// <summary>残暴的痛苦（魔女诅咒）：每层每回合开始造成 3 点无视格挡伤害（上限 10 层）。</summary>
+/// <summary>残暴的痛苦（魔女诅咒）：持续 6 回合、上限 10 层；每层每回合开始造成 3 点痛苦伤害。</summary>
 [RegisterPower]
-public sealed class CruelPainPower : ModPowerTemplate
+public sealed class CruelPainPower : TimedStackPowerBase
 {
+    protected override int DefaultDurationTurns => 6;
+    protected override int? GetMaxStacks() => 10;
     public override PowerType Type => PowerType.Debuff;
-    public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerAssetProfile AssetProfile => ChronoArk.Assets.ChronoArkAssetHelper.Power(nameof(CruelPainPower), "poison");
-
-    public override async Task AfterPowerAmountChanged(
-        PlayerChoiceContext choiceContext,
-        PowerModel power,
-        decimal amount,
-        Creature? applier,
-        CardModel? cardSource)
-    {
-        if (power == this && Amount > 10)
-        {
-            await PowerCmd.ModifyAmount(choiceContext, this, 10 - Amount, Owner, null);
-        }
-    }
 
     public override async Task BeforeSideTurnStart(
         PlayerChoiceContext choiceContext,
@@ -227,22 +208,17 @@ public sealed class CruelPainPower : ModPowerTemplate
             return;
 
         Flash();
-        await CreatureCmd.Damage(
-            choiceContext,
-            Owner,
-            Amount * 3,
-            ValueProp.Unblockable | ValueProp.Unpowered,
-            null,
-            null);
+        await PainDamageService.DealPainDamageAsync(choiceContext, Owner, Amount * 3);
     }
 }
 
-/// <summary>腐烂的食物（厨房女仆）：攻击伤害 -35%，治疗效果 -50%，受到治疗后立即解除。</summary>
+/// <summary>腐烂的食物（厨房女仆）：固定 1 层、持续 3 回合；攻击伤害 -35%，治疗效果 -50%，受到治疗后立即解除。</summary>
 [RegisterPower]
-public sealed class RottenFoodPower : ModPowerTemplate
+public sealed class RottenFoodPower : TimedStackPowerBase
 {
+    protected override int DefaultDurationTurns => 3;
+    protected override int? GetMaxStacks() => 1;
     public override PowerType Type => PowerType.Debuff;
-    public override PowerStackType StackType => PowerStackType.Single;
     public override PowerAssetProfile AssetProfile => ChronoArk.Assets.ChronoArkAssetHelper.Power(nameof(RottenFoodPower), "weak");
 
     public override decimal ModifyDamageMultiplicative(
@@ -464,33 +440,15 @@ public sealed class DancingGrassPower : ModPowerTemplate
 
         Flash();
         var dealer = Owner.CombatState?.HittableEnemies.FirstOrDefault(e => e.IsAlive);
-        await CreatureCmd.Damage(
-            choiceContext,
-            Owner,
-            Amount,
-            ValueProp.Unblockable | ValueProp.Unpowered,
-            dealer,
-            null,
-            null);
+        await PainDamageService.DealPainDamageAsync(choiceContext, Owner, Amount, dealer);
     }
 }
 
-/// <summary>保护舞动的草叶：本回合免疫「舞动的草叶」反伤，并在剩余次数内触发抽 1 牌 + 回 1 能量。</summary>
+/// <summary>保护舞动的草叶：持续 1 回合（本回合内）；免疫「舞动的草叶」痛苦伤害，并在剩余次数内触发抽 1 牌 + 回 1 能量。</summary>
 [RegisterPower]
-public sealed class ProtectDancingGrassPower : ModPowerTemplate
+public sealed class ProtectDancingGrassPower : TimedStackPowerBase
 {
+    protected override int DefaultDurationTurns => 1;
     public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerAssetProfile AssetProfile => ChronoArk.Assets.ChronoArkAssetHelper.Power(nameof(ProtectDancingGrassPower), "blur");
-
-    public override async Task AfterSideTurnEnd(
-        PlayerChoiceContext choiceContext,
-        CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        if (side != Owner.Side)
-            return;
-
-        await PowerCmd.Remove(this);
-    }
 }

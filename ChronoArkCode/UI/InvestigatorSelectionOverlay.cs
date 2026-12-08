@@ -2,6 +2,7 @@ using ChronoArk.Cards.Basic;
 using ChronoArk.Investigators;
 using ChronoArk.Settings;
 using Godot;
+using MegaCrit.Sts2.addons.mega_text;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -1280,8 +1281,55 @@ public sealed partial class InvestigatorSelectionOverlay : CanvasLayer
                 child.QueueFree();
 
             var tips = model.HoverTips.OfType<HoverTip>().ToList();
+            PackedScene? nativeTipScene = null;
+            try
+            {
+#pragma warning disable RITSU013
+                nativeTipScene = PreloadManager.Cache.GetScene("res://scenes/ui/hover_tip.tscn");
+#pragma warning restore RITSU013
+            }
+            catch
+            {
+                nativeTipScene = null;
+            }
+
             foreach (var tip in tips)
             {
+                if (nativeTipScene != null)
+                {
+                    var nativeTip = nativeTipScene.Instantiate<Control>(PackedScene.GenEditState.Disabled);
+                    nativeTip.MouseFilter = Control.MouseFilterEnum.Ignore;
+                    keywordTipsVBox.AddChild(nativeTip);
+
+                    if (nativeTip.GetNodeOrNull<MegaLabel>("%Title") is { } titleNode)
+                    {
+                        if (string.IsNullOrWhiteSpace(tip.Title))
+                        {
+                            titleNode.Visible = false;
+                        }
+                        else
+                        {
+                            titleNode.SetTextAutoSize(tip.Title);
+                        }
+                    }
+
+                    if (nativeTip.GetNodeOrNull<MegaRichTextLabel>("%Description") is { } descNode)
+                    {
+                        descNode.Text = tip.Description;
+                        descNode.AutowrapMode = tip.ShouldOverrideTextOverflow
+                            ? TextServer.AutowrapMode.Off
+                            : TextServer.AutowrapMode.WordSmart;
+                    }
+
+                    if (nativeTip.GetNodeOrNull<TextureRect>("%Icon") is { } iconNode)
+                    {
+                        iconNode.Texture = tip.Icon;
+                    }
+
+                    nativeTip.ResetSize();
+                    continue;
+                }
+
                 var tipCard = new PanelContainer
                 {
                     MouseFilter = Control.MouseFilterEnum.Ignore
@@ -1310,18 +1358,20 @@ public sealed partial class InvestigatorSelectionOverlay : CanvasLayer
                     tipVBox.AddChild(tipTitle);
                 }
 
-                var tipDesc = new RichTextLabel
+                var tipDesc = new MegaRichTextLabel
                 {
+                    AutoSizeEnabled = false,
                     BbcodeEnabled = true,
                     FitContent = true,
                     ScrollActive = false,
                     AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                    Text = tip.Description,
                     MouseFilter = Control.MouseFilterEnum.Ignore
                 };
                 tipDesc.AddThemeFontSizeOverride("normal_font_size", 15);
                 tipDesc.AddThemeColorOverride("default_color", new Color(0.92f, 0.94f, 0.98f));
                 tipVBox.AddChild(tipDesc);
+                tipDesc.InstallEffectsIfNeeded();
+                tipDesc.Text = tip.Description;
 
                 keywordTipsVBox.AddChild(tipCard);
             }

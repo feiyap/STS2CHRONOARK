@@ -17,6 +17,8 @@ namespace ChronoArk.Cards.Johan;
 public sealed class JohanMirageArrow()
     : JohanCardBase(3, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(10, ValueProp.Move),

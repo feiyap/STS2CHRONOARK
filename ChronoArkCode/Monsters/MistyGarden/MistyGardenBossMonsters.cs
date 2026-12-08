@@ -26,7 +26,7 @@ namespace ChronoArk.Monsters.MistyGarden;
 public sealed class LivingArmorMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
-    protected override float TargetVisualHeight => 410f;
+    protected override float TargetVisualHeight => 445f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 242, 225);
     public override int MaxInitialHp => MinInitialHp;
 
@@ -103,7 +103,7 @@ public sealed class LivingArmorMonster : MistyMonsterBase
 [RegisterMonster]
 public sealed class WitchMonster : MistyMonsterBase
 {
-    protected override float TargetVisualHeight => 400f;
+    protected override float TargetVisualHeight => 425f;
     private int _curseCycleIndex;
 
     protected override string VanillaVisualsSlug => "leaf_slime_m";
@@ -195,7 +195,7 @@ public sealed class WitchMonster : MistyMonsterBase
 public sealed class GolemMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
-    protected override float TargetVisualHeight => 450f;
+    protected override float TargetVisualHeight => 475f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 265, 245);
     public override int MaxInitialHp => MinInitialHp;
 
@@ -359,7 +359,7 @@ public sealed class SirDorchiMonster : MistyMonsterBase
 public sealed class KitchenMaidMonster : MistyMonsterBase
 {
     protected override string VanillaVisualsSlug => "leaf_slime_m";
-    protected override float TargetVisualHeight => 370f;
+    protected override float TargetVisualHeight => 385f;
     public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, 84, 76);
     public override int MaxInitialHp => MinInitialHp;
 

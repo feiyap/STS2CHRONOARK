@@ -1,0 +1,6 @@
+{
+  "CHRONO_ARK_KEYWORD_IGNORE_TAUNT.title": "无视嘲讽",
+  "CHRONO_ARK_KEYWORD_IGNORE_TAUNT.description": "可以无视敌方的[gold]嘲讽[/gold]状态，自由指定任意敌人为目标。",
+  "CHRONO_ARK_KEYWORD_HEAL.title": "治疗",
+  "CHRONO_ARK_KEYWORD_HEAL.description": "恢复调查员的体力值；[gold]体力极限[/gold]内全额恢复，超出部分仅恢复 [blue]33%[/blue]。受到卡牌持有者的[gold]敏捷[/gold]加成。"
+}

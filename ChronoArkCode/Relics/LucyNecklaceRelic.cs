@@ -156,32 +156,8 @@ public abstract class LucyNecklaceRelicBase : ModRelicTemplate
         await ChronoArkPartyService.SyncLucyPowerDeltaToPetsAsync(choiceContext, Owner, power, amount);
     }
 
-    /// <summary>
-    /// 敌方攻击露西时，按存活调查员的嘲讽权重将攻击直接转移至随机调查员 Pet（优先消耗该调查员的格挡，再扣其血条）。
-    /// </summary>
-    public override Creature? ModifyPreBlockDamageTarget(
-        Creature originalTarget,
-        Creature? target,
-        decimal amount,
-        ValueProp props,
-        Creature? dealer)
-    {
-        if (Owner == null || originalTarget != Owner.Creature || amount <= 0m)
-            return target;
-
-        if (dealer == null || dealer.Side == originalTarget.Side)
-            return target;
-
-        var chosenPet = ChronoArkPartyService.PickAlivePetByTauntWeight(Owner, Owner.RunState.Rng.CombatTargets);
-        if (chosenPet != null)
-        {
-            ChronoArkPartyService.RecordEnemyAttackTarget(dealer, chosenPet);
-            Flash();
-            return chosenPet;
-        }
-
-        return target;
-    }
+    // 敌方对露西的攻击转移已迁移至 InvestigatorDamageRedirectPatch + InvestigatorPetOwnBlockPatch，
+    // 以避免原版 ModifyPreBlockDamageTarget（Wuppy 钩子）在格挡前直接扣血而跳过调查员自身格挡与减伤。
 
     /// <summary>
     /// 若已招募调查员全部阵亡，敌方攻击穿透至露西时直接致死判定战败。

@@ -16,6 +16,8 @@ namespace ChronoArk.Cards.Hein;
 public sealed class HeinBloodSlash()
     : HeinCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     private const string SoloBonusKey = "SoloBonus";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -24,6 +26,9 @@ public sealed class HeinBloodSlash()
         new DynamicVar(SoloBonusKey, 4m),
         new PowerVar<FrailPower>(1)
     ];
+
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && CombatState.HittableEnemies.Count(e => e.IsAlive) == 1;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

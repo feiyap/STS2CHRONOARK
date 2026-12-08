@@ -20,6 +20,8 @@ namespace ChronoArk.Cards.Helia;
 public sealed class HeliaSunRing()
     : HeliaCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(11, ValueProp.Move),
@@ -103,6 +105,8 @@ public sealed class HeliaSunRing()
 public sealed class HeliaFlameArrow()
     : HeliaCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(8, ValueProp.Move)
@@ -156,6 +160,8 @@ public sealed class HeliaFlameArrow()
 public sealed class HeliaSolarBolt()
     : HeliaCardBase(3, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     private const string MaxRefundKey = "MaxEnergyRefund";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -250,6 +256,8 @@ public sealed class HeliaStarBlessing()
 public sealed class HeliaSolarProminence()
     : HeliaCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(14, ValueProp.Move),
@@ -261,6 +269,11 @@ public sealed class HeliaSolarProminence()
         HoverTipFactory.FromPower<SolarFlamePower>(),
         HoverTipFactory.FromPower<LunarCurtainPower>()
     ];
+
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && Owner != null
+        && (ChronoArkPartyService.GetAlivePetCreatures(Owner).Any(p => p.HasPower<LunarCurtainPower>())
+            || Owner.Creature.HasPower<LunarCurtainPower>());
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -312,10 +325,13 @@ public sealed class HeliaSolarWind()
         new DamageVar(12, ValueProp.Move)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, .. base.CanonicalKeywords];
 
     protected override bool IsPlayable =>
         Owner != null && ChronoArkCombatTracker.For(Owner).SolarWindUnlockedThisTurn;
+
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && IsPlayable;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

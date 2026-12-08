@@ -153,8 +153,22 @@ public abstract class InvestigatorPetMonsterBase : ModMonsterTemplate
             return;
         }
 
-        // 注意：result.UnblockedDamage 在 1 HP 拦截为 0 时可能为 0，需要结合 TotalDamage / BlockedDamage 判断是否穿透格挡。
-        var penetratedDamage = Math.Max(result.UnblockedDamage, result.TotalDamage - result.BlockedDamage);
+        if (result.WasFullyBlocked)
+            return;
+
+        // 当非濒死调查员受到致死穿透伤害并被 ModifyHpLostAfterOsty 保底拦截在 1 HP 时，
+        // result.UnblockedDamage 会被截断为 CurrentHp - 1（1 HP 时甚至为 0），需回退取穿透格挡后的 IntendedHpLoss 触发濒死判定。
+        var state = ChronoArkPartyService.GetMemberState(owner, InvestigatorId);
+        var penetratedDamage = result.UnblockedDamage;
+        if (state != null
+            && !state.IsDead
+            && !state.IsDeathsDoor
+            && result.IntendedHpLoss >= state.CurrentHp
+            && result.UnblockedDamage == Math.Max(0, state.CurrentHp - 1))
+        {
+            penetratedDamage = result.IntendedHpLoss;
+        }
+
         if (penetratedDamage <= 0)
             return;
 

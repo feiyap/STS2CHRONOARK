@@ -112,13 +112,15 @@ public sealed class HeliaSolarStorm()
 public sealed class HeliaTearsOfTheSun()
     : HeliaCardBase(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(12, ValueProp.Move),
         new PowerVar<SolarFlamePower>(1)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, .. base.CanonicalKeywords];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
@@ -126,6 +128,27 @@ public sealed class HeliaTearsOfTheSun()
         HoverTipFactory.FromCard<SelenaTearsOfTheMoon>(),
         HoverTipFactory.FromCard<TwinsSelenerion>()
     ];
+
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            var hand = Owner?.PlayerCombatState?.Hand?.Cards;
+            if (CombatState == null || hand == null)
+                return false;
+
+            for (var i = 0; i < hand.Count; i++)
+            {
+                if (hand[i] != this)
+                    continue;
+
+                return (i > 0 && hand[i - 1] is SelenaTearsOfTheMoon)
+                    || (i + 1 < hand.Count && hand[i + 1] is SelenaTearsOfTheMoon);
+            }
+
+            return false;
+        }
+    }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -172,7 +195,7 @@ public sealed class TwinsSelenerion()
         new CardsVar(1)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, .. base.CanonicalKeywords];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         HoverTipFactory.FromEnchantment<StarlightEnchantment>(8);
@@ -187,7 +210,7 @@ public sealed class TwinsSelenerion()
                 .Execute(choiceContext);
         }
 
-        var healAmount = (int)DynamicVars.Heal.BaseValue;
+        var healAmount = GetEffectiveHealAmount(DynamicVars.Heal.BaseValue);
         var alivePets = ChronoArkPartyService.GetAlivePetCreatures(Owner);
         if (alivePets.Count > 0)
         {

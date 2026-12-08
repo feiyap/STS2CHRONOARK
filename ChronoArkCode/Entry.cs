@@ -1,6 +1,7 @@
 using System.Reflection;
 using ChronoArk.Acts;
 using ChronoArk.Patches;
+using ChronoArk.Powers;
 using ChronoArk.Settings;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Modding;
@@ -49,6 +50,8 @@ public partial class Entry
         corePatcher.RegisterPatch<TauntTargetingPatch>();
         corePatcher.RegisterPatch<RottenFoodHealPatch>();
         corePatcher.RegisterPatch<EnemyDebuffRedirectPatch>();
+        corePatcher.RegisterPatch<InvestigatorDamageRedirectPatch>();
+        corePatcher.RegisterPatch<InvestigatorPetOwnBlockPatch>();
         corePatcher.RegisterPatch<InvestigatorTargetCanPlayPatch>();
         corePatcher.RegisterPatch<InvestigatorTargetManagerTrackPatch>();
         corePatcher.RegisterPatch<InvestigatorTargetAllowedCreaturePatch>();
@@ -62,6 +65,9 @@ public partial class Entry
         corePatcher.RegisterPatch<CardOwnerBadgePatch>();
         corePatcher.RegisterPatch<InvestigatorHealPreviewPatch>();
         corePatcher.RegisterPatch<InvestigatorClearRecordPatch>();
+        corePatcher.RegisterPatch<EventPortraitLayoutPatch>();
+        corePatcher.RegisterPatch<PainDamageCreateVfxPatch>();
+        corePatcher.RegisterPatch<PainDamageAnimVfxPatch>();
         RitsuLibFramework.ApplyRequiredPatcher(
             corePatcher,
             () => Logger.Warn("ChronoArk 核心补丁应用失败，部分楼层或露西 UI 功能可能不可用。"));

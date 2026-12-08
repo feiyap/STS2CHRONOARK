@@ -17,6 +17,19 @@ namespace ChronoArk.Cards.Hein;
 public sealed class HeinBloodExplosion()
     : HeinCardBase(3, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            if (CombatState == null || Owner == null)
+                return false;
+
+            var (cur, max) = ChronoArkPartyService.GetHeinHpSnapshot(Owner);
+            return max > 0 && cur * 2 <= max;
+        }
+    }
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {
         if (card == this)

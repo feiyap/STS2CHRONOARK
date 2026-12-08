@@ -17,11 +17,16 @@ namespace ChronoArk.Cards.Johan;
 public sealed class JohanSonicBolt()
     : JohanCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(10, ValueProp.Move),
         new CardsVar(3)
     ];
+
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && Owner?.PlayerCombatState?.Hand?.Cards.Any(c => c is JohanCloseRangeShot) == true;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

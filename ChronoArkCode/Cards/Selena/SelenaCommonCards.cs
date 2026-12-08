@@ -30,6 +30,9 @@ public sealed class SelenaStarHeal()
         HoverTipFactory.FromPower<LunarCurtainPower>()
     ];
 
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && Owner != null && ChronoArkCombatTracker.For(Owner).CardsPlayedThisTurn >= 2;
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var caster = CardOwnerService.GetEffectiveCasterCreature(this) ?? Owner.Creature;
@@ -37,13 +40,13 @@ public sealed class SelenaStarHeal()
             choiceContext,
             Owner,
             cardPlay.Target,
-            (int)DynamicVars.Heal.BaseValue);
+            GetEffectiveHealAmount(DynamicVars.Heal.BaseValue));
 
         // 本回合在此牌之前已打出 >= 2 张牌时（兼容含本牌判断前已计入的情况），赋予目标「月光帷幕」。
         var playedBefore = ChronoArkCombatTracker.For(Owner).CardsPlayedThisTurn;
         if (playedBefore >= 2 && cardPlay.Target != null && cardPlay.Target.IsAlive)
         {
-            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 2m, caster, this);
+            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 1m, caster, this);
         }
     }
 
@@ -78,7 +81,7 @@ public sealed class SelenaStarWind()
             choiceContext,
             Owner,
             cardPlay.Target,
-            (int)DynamicVars.Heal.BaseValue);
+            GetEffectiveHealAmount(DynamicVars.Heal.BaseValue));
 
         var topCards = TwinsDeckHelper.GetDrawPileTop(Owner, 1);
         var topCard = topCards.FirstOrDefault();
@@ -106,7 +109,7 @@ public sealed class SelenaStarWind()
         var ownerPet = ChronoArkPartyService.GetPetCreature(Owner, topOwnerId);
         if (ownerPet != null && ownerPet.IsAlive)
         {
-            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, ownerPet, 2m, caster, this);
+            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, ownerPet, 1m, caster, this);
         }
     }
 
@@ -141,7 +144,7 @@ public sealed class SelenaRisingStar()
             choiceContext,
             Owner,
             cardPlay.Target,
-            (int)DynamicVars.Heal.BaseValue);
+            GetEffectiveHealAmount(DynamicVars.Heal.BaseValue));
 
         var bottomCards = TwinsDeckHelper.GetDrawPileBottom(Owner, 3);
         var chosen = await TwinsDeckHelper.ChooseOneFromListAsync(choiceContext, Owner, bottomCards, SelectionScreenPrompt);
@@ -251,12 +254,15 @@ public sealed class SelenaMoonlightHeal()
         new DynamicVar(AllHealKey, 3m)
     ];
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, .. base.CanonicalKeywords];
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
     [
         HoverTipFactory.FromPower<LunarCurtainPower>()
     ];
+
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null && (_hasToppedCardBonus || _grantsLunarCurtain);
 
     public void ConfigureFromToppedCard(string? ownerInvestigatorId, bool grantLunarCurtain)
     {
@@ -272,11 +278,11 @@ public sealed class SelenaMoonlightHeal()
             choiceContext,
             Owner,
             cardPlay.Target,
-            (int)DynamicVars.Heal.BaseValue);
+            GetEffectiveHealAmount(DynamicVars.Heal.BaseValue));
 
         if (_grantsLunarCurtain && cardPlay.Target != null && cardPlay.Target.IsAlive)
         {
-            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 2m, caster, this);
+            await PowerCmd.Apply<LunarCurtainPower>(choiceContext, cardPlay.Target, 1m, caster, this);
         }
 
         if (!_hasToppedCardBonus)
@@ -284,7 +290,7 @@ public sealed class SelenaMoonlightHeal()
 
         if (string.IsNullOrWhiteSpace(_toppedOwnerId))
         {
-            var allHeal = DynamicVars[AllHealKey].IntValue;
+            var allHeal = GetEffectiveHealAmount(DynamicVars[AllHealKey].BaseValue);
             foreach (var pet in ChronoArkPartyService.GetAlivePetCreatures(Owner))
             {
                 await ChronoArkPartyService.HealInvestigatorTargetAsync(choiceContext, Owner, pet, allHeal);
@@ -299,7 +305,7 @@ public sealed class SelenaMoonlightHeal()
                     choiceContext,
                     Owner,
                     ownerPet,
-                    DynamicVars[BonusOwnerHealKey].IntValue);
+                    GetEffectiveHealAmount(DynamicVars[BonusOwnerHealKey].BaseValue));
             }
         }
     }

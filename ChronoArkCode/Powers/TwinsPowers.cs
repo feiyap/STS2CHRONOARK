@@ -14,18 +14,23 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace ChronoArk.Powers;
 
 /// <summary>
-/// 日炎（海拉核心敌方减益，默认上限 2 层，「太阳耀斑」在场时上限 3 层，每回合结束衰减 1 层）：
-/// - 每当任意友方单位获得增益时，受到 4 × 层数 点无视格挡伤害（每回合每名敌人至多触发 2 次）。
-/// - 若获得的增益为「月光帷幕」，则造成双倍（8 × 层数 点）伤害且不受普通触发上限限制。
+/// 日炎（海拉核心敌方减益，默认上限 2 层，「太阳耀斑」在场时上限 3 层，持续 2 回合，再次施加刷新持续时间）：
+/// - 右下角为原版层数计数器，右上角通过 RitsuLib 额外角标显示剩余持续回合数；
+/// - 每当任意友方单位获得增益时，受到 4 × 日炎层数 点痛苦伤害（同时获得多层增益仅触发 1 次，每回合每名敌人至多触发 2 次）；
+/// - 若获得的增益为「月光帷幕」，则造成双倍（8 × 日炎层数 点）痛苦伤害且不受普通触发上限限制；
+/// - 敌方回合结束时持续时间减少 1 回合，归零后移除。
 /// </summary>
 [RegisterPower]
-public sealed class SolarFlamePower : ModPowerTemplate
+public sealed class SolarFlamePower : TimedStackPowerBase
 {
     private static bool _isTriggering;
     private int _normalTriggersThisTurn;
 
+    protected override int DefaultDurationTurns => 2;
+    protected override int? GetMaxStacks() => GetMaxStacks(Owner?.CombatState);
+    protected override bool TickAtEnemyTurnEnd => true;
+
     public override PowerType Type => PowerType.Debuff;
-    public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerAssetProfile AssetProfile => ChronoArkAssetHelper.Power(nameof(SolarFlamePower), "poison");
 
     public static int GetMaxStacks(ICombatState? combatState)
@@ -45,18 +50,14 @@ public sealed class SolarFlamePower : ModPowerTemplate
         Creature? applier,
         CardModel? cardSource)
     {
-        // 1. 维护日炎最大叠加上限（默认 2 层，太阳耀斑升至 3 层）。
+        // 1. 维护日炎最大叠加上限（默认 2 层，太阳耀斑升至 3 层），并在再次施加/叠加时刷新持续时间为 2 回合。
         if (power == this)
         {
-            var cap = GetMaxStacks(Owner.CombatState);
-            if (Amount > cap)
-            {
-                await PowerCmd.ModifyAmount(choiceContext, this, cap - Amount, Owner, null, silent: true);
-            }
+            await base.AfterPowerAmountChanged(choiceContext, power, amount, applier, cardSource);
             return;
         }
 
-        // 2. 监听友方获得增益 -> 触发日炎真伤。
+        // 2. 监听友方获得增益 -> 触发日炎痛苦伤害（单次施加多层增益仅触发 1 次）。
         if (_isTriggering || amount <= 0m || Amount <= 0 || Owner.IsDead)
             return;
 
@@ -76,7 +77,7 @@ public sealed class SolarFlamePower : ModPowerTemplate
         await TriggerDamageInternalAsync(choiceContext, dmg);
     }
 
-    /// <summary>供「红焰」主动立即引爆 1 次日炎伤害。</summary>
+    /// <summary>供「红焰」主动立即引爆 1 次日炎痛苦伤害。</summary>
     public async Task TriggerImmediateBurstAsync(PlayerChoiceContext choiceContext)
     {
         if (Amount <= 0 || Owner.IsDead)
@@ -94,13 +95,7 @@ public sealed class SolarFlamePower : ModPowerTemplate
         try
         {
             Flash();
-            await CreatureCmd.Damage(
-                choiceContext,
-                Owner,
-                damage,
-                ValueProp.Unblockable | ValueProp.Unpowered,
-                null,
-                null);
+            await PainDamageService.DealPainDamageAsync(choiceContext, Owner, damage);
         }
         finally
         {
@@ -120,43 +115,27 @@ public sealed class SolarFlamePower : ModPowerTemplate
 
         return Task.CompletedTask;
     }
-
-    public override async Task AfterSideTurnEnd(
-        PlayerChoiceContext choiceContext,
-        CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        if (side == CombatSide.Enemy && Amount > 0 && !Owner.IsDead)
-        {
-            await PowerCmd.Decrement(this);
-        }
-    }
 }
 
 /// <summary>
-/// 月光帷幕（赛琳娜核心友方增益，默认持续 2 回合，挂载时立即给予 4 点格挡）：
+/// 月光帷幕（赛琳娜核心友方增益，固定 1 层、持续 2 回合，挂载或刷新时给予 4 点格挡）：
 /// - 每当任意敌人获得减益时，持有者获得 4 点格挡（每回合至多触发 2 次）。
 /// - 若敌人获得的减益为「日炎」，改为获得 6 点格挡，并获得下次受击攻击伤害 -35% 的「月幕庇护」。
 /// - 解除或到期时，若友方持有「月海」，恢复持有者等量生命值。
 /// </summary>
 [RegisterPower]
-public sealed class LunarCurtainPower : ModPowerTemplate
+public sealed class LunarCurtainPower : TimedStackPowerBase
 {
     private static bool _isTriggering;
     private int _normalTriggersThisTurn;
     private bool _hasSolarAttackReduction;
 
-    public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Counter;
-    public override PowerAssetProfile AssetProfile => ChronoArkAssetHelper.Power(nameof(LunarCurtainPower), "blur");
+    protected override int DefaultDurationTurns => 2;
+    protected override int? GetMaxStacks() => 1;
+    protected override bool TickAtEnemyTurnEnd => true;
 
-    public override async Task AfterApplied(Creature? applier, CardModel? cardSource)
-    {
-        if (!Owner.IsDead)
-        {
-            await CreatureCmd.GainBlock(Owner, 4m, ValueProp.Unpowered, null, fast: true);
-        }
-    }
+    public override PowerType Type => PowerType.Buff;
+    public override PowerAssetProfile AssetProfile => ChronoArkAssetHelper.Power(nameof(LunarCurtainPower), "blur");
 
     public override async Task AfterPowerAmountChanged(
         PlayerChoiceContext choiceContext,
@@ -165,10 +144,17 @@ public sealed class LunarCurtainPower : ModPowerTemplate
         Creature? applier,
         CardModel? cardSource)
     {
-        if (_isTriggering || amount <= 0m || Amount <= 0 || Owner.IsDead)
-            return;
-
         if (power == this)
+        {
+            await base.AfterPowerAmountChanged(choiceContext, power, amount, applier, cardSource);
+            if (amount > 0m && !Owner.IsDead)
+            {
+                await CreatureCmd.GainBlock(Owner, 4m, ValueProp.Unpowered, null, fast: true);
+            }
+            return;
+        }
+
+        if (_isTriggering || amount <= 0m || Amount <= 0 || Owner.IsDead)
             return;
 
         if (power.Type != PowerType.Debuff || power.Owner.Side != CombatSide.Enemy)
@@ -242,17 +228,6 @@ public sealed class LunarCurtainPower : ModPowerTemplate
         }
 
         return Task.CompletedTask;
-    }
-
-    public override async Task AfterSideTurnEnd(
-        PlayerChoiceContext choiceContext,
-        CombatSide side,
-        IEnumerable<Creature> participants)
-    {
-        if (side == CombatSide.Enemy && Amount > 0 && !Owner.IsDead)
-        {
-            await PowerCmd.Decrement(this);
-        }
     }
 
     public override async Task AfterRemoved(Creature oldOwner)

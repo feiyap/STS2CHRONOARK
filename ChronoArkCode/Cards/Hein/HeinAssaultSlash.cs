@@ -18,11 +18,25 @@ namespace ChronoArk.Cards.Hein;
 public sealed class HeinAssaultSlash()
     : HeinCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(15, ValueProp.Move),
         new PowerVar<FrailPower>(1)
     ];
+
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            if (CombatState == null || Owner == null)
+                return false;
+
+            var (cur, max) = ChronoArkPartyService.GetHeinHpSnapshot(Owner);
+            return max > 0 && (decimal)(max - cur) / max >= 0.33m;
+        }
+    }
 
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {

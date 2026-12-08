@@ -17,6 +17,8 @@ namespace ChronoArk.Cards.Hein;
 public sealed class HeinBloodyStorm()
     : HeinCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(1, ValueProp.Move),
@@ -40,7 +42,7 @@ public sealed class HeinBloodyStorm()
 
         if (wasAlive && cardPlay.Target.IsDead)
         {
-            await ChronoArkPartyService.HealHeinAsync(Owner, DynamicVars.Heal.IntValue);
+            await ChronoArkPartyService.HealHeinAsync(Owner, GetEffectiveHealAmount(DynamicVars.Heal.BaseValue));
         }
     }
 

@@ -36,56 +36,66 @@ public sealed class InvestigatorHealPreviewPatch : IPatchMethod
         Creature? target,
         DynamicVarSet dynamicVarSet)
     {
-        if (previewMode == CardPreviewMode.Upgrade || __instance.IsCanonical || target == null)
-            return;
-
-        if (__instance is not IInvestigatorTargetCard)
+        if (previewMode == CardPreviewMode.Upgrade || __instance.IsCanonical || __instance is not ChronoArkCardBase chronoCard)
             return;
 
         var owner = __instance.Owner;
-        if (owner == null || target.Monster is not InvestigatorPetMonsterBase)
+        if (owner == null)
             return;
 
-        // 解析该治疗牌实际会治疗的单一调查员目标：
-        // - 「月光之环」治疗两侧相邻调查员（仅 1 名相邻时预览该邻位，多名时保留原值）；
-        // - 「月海」治疗目标以外的其他调查员（仅 1 名其他队员时预览该队员，多名时保留原值）；
-        // - 其余单目标治疗牌直接预览所指向的 target。
-        Creature? resolvedHealTarget = target;
-        if (__instance is SelenaMoonRing)
+        var dex = chronoCard.GetCardDexterityBonus();
+
+        // 解析单目标调查员指向治疗牌的目标状态（用于体力极限 100%/33% 与腐烂食物 50% 折算预览）。
+        InvestigatorRuntimeState? singleTargetState = null;
+        var hasRottenFood = false;
+        if (target != null
+            && __instance is IInvestigatorTargetCard
+            && target.Monster is InvestigatorPetMonsterBase)
         {
-            var neighbors = TwinsDeckHelper.GetAdjacentInvestigators(owner, target);
-            resolvedHealTarget = neighbors.Count == 1 ? neighbors[0] : null;
+            Creature? resolvedHealTarget = target;
+            if (__instance is SelenaMoonRing)
+            {
+                var neighbors = TwinsDeckHelper.GetAdjacentInvestigators(owner, target);
+                resolvedHealTarget = neighbors.Count == 1 ? neighbors[0] : null;
+            }
+            else if (__instance is SelenaLunarSea)
+            {
+                var others = ChronoArkPartyService.GetAlivePetCreatures(owner)
+                    .Where(p => p != target)
+                    .ToList();
+                resolvedHealTarget = others.Count == 1 ? others[0] : null;
+            }
+
+            if (resolvedHealTarget?.Monster is InvestigatorPetMonsterBase invPet)
+            {
+                singleTargetState = ChronoArkPartyService.GetMember(owner, invPet.InvestigatorId);
+                hasRottenFood = resolvedHealTarget.HasPower<RottenFoodPower>()
+                    || owner.Creature.HasPower<RottenFoodPower>();
+            }
         }
-        else if (__instance is SelenaLunarSea)
-        {
-            var others = ChronoArkPartyService.GetAlivePetCreatures(owner)
-                .Where(p => p != target)
-                .ToList();
-            resolvedHealTarget = others.Count == 1 ? others[0] : null;
-        }
-
-        if (resolvedHealTarget?.Monster is not InvestigatorPetMonsterBase invPet)
-            return;
-
-        var state = ChronoArkPartyService.GetMember(owner, invPet.InvestigatorId);
-        if (state == null)
-            return;
-
-        var hasRottenFood = resolvedHealTarget.HasPower<RottenFoodPower>()
-            || owner.Creature.HasPower<RottenFoodPower>();
 
         foreach (var v in dynamicVarSet.Values)
         {
-            if (v is not HealVar healVar)
+            var isHealVar = v is HealVar;
+            var isMoonlightExtraHeal = __instance is SelenaMoonlightHeal && v.Name is "OwnerHeal" or "AllHeal";
+            if (!isHealVar && !isMoonlightExtraHeal)
                 continue;
 
-            var effective = state.PreviewHeal((int)healVar.BaseValue);
-            if (hasRottenFood && effective > 0)
+            var dexAdjusted = Math.Max(0, (int)v.BaseValue + dex);
+            if (isHealVar && singleTargetState != null)
             {
-                effective = Math.Max(1, (int)Math.Floor(effective * 0.5m));
-            }
+                var effective = singleTargetState.PreviewHeal(dexAdjusted);
+                if (hasRottenFood && effective > 0)
+                {
+                    effective = Math.Max(1, (int)Math.Floor(effective * 0.5m));
+                }
 
-            healVar.PreviewValue = effective;
+                v.PreviewValue = effective;
+            }
+            else
+            {
+                v.PreviewValue = dexAdjusted;
+            }
         }
     }
 }

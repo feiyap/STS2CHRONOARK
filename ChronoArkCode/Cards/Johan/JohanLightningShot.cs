@@ -15,6 +15,8 @@ namespace ChronoArk.Cards.Johan;
 public sealed class JohanLightningShot()
     : JohanCardBase(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    public override bool IgnoresTaunt => true;
+
     private const string PerHandKey = "PerHandDamage";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
