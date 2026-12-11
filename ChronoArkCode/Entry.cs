@@ -30,8 +30,9 @@ public partial class Entry
         RitsuLibFramework.EnsureGodotScriptsRegistered(assembly, Logger);
         ModTypeDiscoveryHub.RegisterModAssembly(ModId, assembly);
 
-        // 注册 Mod 设置页（露西不需要左侧次级资源 UI，调查员直接以战场 Pet 展示血条与能力）。
+        // 注册 Mod 设置页与非战斗快捷键（默认 Tab）。
         ChronoArkSettingsStore.Register();
+        ChronoArkPartyHotkeyController.Initialize();
 
         // 注册 1~3 层楼层进入规则与第 4 层（圣域 / 数据空间）分流逻辑。
         ChronoArkActRegistration.Register();
@@ -45,6 +46,11 @@ public partial class Entry
         corePatcher.RegisterPatch<TreasureRoomActIndexClampPatch>();
         corePatcher.RegisterPatch<FourthActBossSetupPatch>();
         corePatcher.RegisterPatch<LucyNecklaceRightClickPatch>();
+        corePatcher.RegisterPatch<LucyTopBarPortraitSkinPatch>();
+        corePatcher.RegisterPatch<LucyTopBarPortraitClickPatch>();
+        corePatcher.RegisterPatch<LucyPartyStatusHotkeyInputPatch>();
+        corePatcher.RegisterPatch<RestSiteHealExecutePatch>();
+        corePatcher.RegisterPatch<RestSiteHealDescriptionPatch>();
         corePatcher.RegisterPatch<LucyPartyFormationPatch>();
         corePatcher.RegisterPatch<InvestigatorHealthBarPainGaugePatch>();
         corePatcher.RegisterPatch<TauntTargetingPatch>();

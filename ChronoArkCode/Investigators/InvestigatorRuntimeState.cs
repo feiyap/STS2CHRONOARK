@@ -132,6 +132,29 @@ public sealed class InvestigatorRuntimeState
     }
 
     /// <summary>
+    /// 直接恢复指定数值生命（不受战斗内体力极限 33% 衰减限制，供篝火休息等战外营地恢复使用）。
+    /// </summary>
+    public int ApplyDirectHeal(int amount)
+    {
+        if (IsDead || amount <= 0)
+            return 0;
+
+        var clampedHeal = Math.Min(MaxHp - CurrentHp, amount);
+        if (clampedHeal > 0)
+        {
+            CurrentHp += clampedHeal;
+        }
+
+        if (CurrentHp > PainGaugeHp)
+            PainGaugeHp = CurrentHp;
+
+        if (CurrentHp >= 1)
+            IsDeathsDoor = false;
+
+        return clampedHeal;
+    }
+
+    /// <summary>
     /// 复活阵亡调查员并按最大生命值比例恢复生命。
     /// </summary>
     public void ReviveWithPercent(decimal hpPercent)

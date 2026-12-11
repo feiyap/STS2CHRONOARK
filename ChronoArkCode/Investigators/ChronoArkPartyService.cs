@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -693,6 +694,84 @@ public static class ChronoArkPartyService
                 // 忽略极端场景下的音效回放异常
             }
         }
+    }
+
+    public const decimal RestSiteHealRatio = 0.25m;
+
+    /// <summary>
+    /// 判断指定玩家在篝火休息时是否应走「全员调查员 25% 恢复」逻辑（持有露西项链且已有调查员入队）。
+    /// </summary>
+    public static bool ShouldUsePartyRestSiteHeal(Player? player)
+    {
+        if (player == null)
+            return false;
+
+        var party = GetPartyData(player);
+        return party != null && party.Members.Count > 0;
+    }
+
+    /// <summary>
+    /// 计算单名调查员在篝火休息时的预计恢复量：
+    /// 基础为该调查员最大体力的 25%，再经 <see cref="Hook.ModifyRestSiteHealAmount" /> 叠加皇家枕头等增疗遗物/修饰器效果。
+    /// </summary>
+    public static (int BaseAmount, int FinalAmount) ComputeRestSiteHealAmount(Player player, InvestigatorRuntimeState member)
+    {
+        var rawBase = member.MaxHp * RestSiteHealRatio;
+        var baseInt = Math.Max(0, (int)Math.Floor(rawBase));
+        var modified = Hook.ModifyRestSiteHealAmount(player.RunState, player.Creature, rawBase);
+        var finalInt = Math.Max(0, (int)Math.Floor(modified));
+        return (baseInt, finalInt);
+    }
+
+    /// <summary>
+    /// 获取篝火休息界面逐名存活调查员的预计恢复明细。
+    /// </summary>
+    public static List<(InvestigatorRuntimeState State, string DisplayName, int BaseAmount, int FinalAmount)> GetRestSiteHealPreviewEntries(Player player)
+    {
+        var result = new List<(InvestigatorRuntimeState, string, int, int)>();
+        foreach (var member in GetAliveMembers(player))
+        {
+            var def = InvestigatorRegistry.GetById(member.Id);
+            var displayName = def?.DisplayName ?? member.Id;
+            var (baseAmt, finalAmt) = ComputeRestSiteHealAmount(player, member);
+            result.Add((member, displayName, baseAmt, finalAmt));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// 篝火「休息」结算：按 25% 最大体力 + 增疗遗物加成，恢复所有存活调查员的体力。
+    /// </summary>
+    public static int RestSiteHealAll(Player player)
+    {
+        var necklace = GetNecklace(player);
+        if (necklace == null)
+            return 0;
+
+        var totalHealed = 0;
+        foreach (var member in necklace.PartyData.Members)
+        {
+            if (member.IsDead)
+                continue;
+
+            var (_, finalAmt) = ComputeRestSiteHealAmount(player, member);
+            totalHealed += member.ApplyDirectHeal(finalAmt);
+        }
+
+        necklace.SyncSerializedState();
+        necklace.Flash();
+
+        try
+        {
+            SfxCmd.Play("event:/sfx/heal");
+        }
+        catch
+        {
+            // 忽略极端场景下音效回放异常
+        }
+
+        return totalHealed;
     }
 
     /// <summary>

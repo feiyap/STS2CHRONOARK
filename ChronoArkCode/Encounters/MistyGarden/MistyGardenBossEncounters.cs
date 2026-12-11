@@ -1,7 +1,6 @@
 using ChronoArk.Acts;
 using ChronoArk.Monsters.MistyGarden;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Encounters;
 using MegaCrit.Sts2.Core.Rooms;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -10,9 +9,9 @@ namespace ChronoArk.Encounters.MistyGarden;
 
 /// <summary>Boss 1：呼吸的铠甲（活体盔甲）。</summary>
 [RegisterActEncounter(typeof(MistyGardenAct))]
-public sealed class LivingArmorBossEncounter : ChronoArkBossEncounterPlaceholderBase
+public sealed class LivingArmorBossEncounter : ChronoArkCustomBossEncounterBase
 {
-    protected override EncounterModel FallbackVanillaBossEncounter => ModelDb.Encounter<CeremonialBeastBoss>();
+    protected override string BossIconSlug => "living_armor";
     public override IEnumerable<MonsterModel> AllPossibleMonsters => [ModelDb.Monster<LivingArmorMonster>()];
     protected override IReadOnlyList<(MonsterModel, string?)> GenerateMonsters() =>
         [(ModelDb.Monster<LivingArmorMonster>().ToMutable(), null)];
@@ -20,9 +19,9 @@ public sealed class LivingArmorBossEncounter : ChronoArkBossEncounterPlaceholder
 
 /// <summary>Boss 2：魔女。</summary>
 [RegisterActEncounter(typeof(MistyGardenAct))]
-public sealed class WitchBossEncounter : ChronoArkBossEncounterPlaceholderBase
+public sealed class WitchBossEncounter : ChronoArkCustomBossEncounterBase
 {
-    protected override EncounterModel FallbackVanillaBossEncounter => ModelDb.Encounter<VantomBoss>();
+    protected override string BossIconSlug => "witch";
     public override IEnumerable<MonsterModel> AllPossibleMonsters =>
         [ModelDb.Monster<WitchMonster>(), ModelDb.Monster<ButlerDollMonster>(), ModelDb.Monster<MaidDollMonster>()];
     protected override IReadOnlyList<(MonsterModel, string?)> GenerateMonsters() =>
@@ -31,9 +30,9 @@ public sealed class WitchBossEncounter : ChronoArkBossEncounterPlaceholderBase
 
 /// <summary>Boss 3：石魔。</summary>
 [RegisterActEncounter(typeof(MistyGardenAct))]
-public sealed class GolemBossEncounter : ChronoArkBossEncounterPlaceholderBase
+public sealed class GolemBossEncounter : ChronoArkCustomBossEncounterBase
 {
-    protected override EncounterModel FallbackVanillaBossEncounter => ModelDb.Encounter<TheKinBoss>();
+    protected override string BossIconSlug => "golem";
     public override IEnumerable<MonsterModel> AllPossibleMonsters => [ModelDb.Monster<GolemMonster>()];
     protected override IReadOnlyList<(MonsterModel, string?)> GenerateMonsters() =>
         [(ModelDb.Monster<GolemMonster>().ToMutable(), null)];
@@ -41,10 +40,10 @@ public sealed class GolemBossEncounter : ChronoArkBossEncounterPlaceholderBase
 
 /// <summary>隐藏关底 Boss：多尔希爵士（仅由「埋剑圣地」拔剑替换关底 Boss 触发，不进入常规随机池）。</summary>
 [RegisterActEncounter(typeof(MistyGardenAct))]
-public sealed class SirDorchiBossEncounter : ChronoArkBossEncounterPlaceholderBase
+public sealed class SirDorchiBossEncounter : ChronoArkCustomBossEncounterBase
 {
     public override bool IsValidForAct(ActModel act) => false;
-    protected override EncounterModel FallbackVanillaBossEncounter => ModelDb.Encounter<CeremonialBeastBoss>();
+    protected override string BossIconSlug => "sir_dorchi";
     public override IEnumerable<MonsterModel> AllPossibleMonsters => [ModelDb.Monster<SirDorchiMonster>()];
     protected override IReadOnlyList<(MonsterModel, string?)> GenerateMonsters() =>
         [(ModelDb.Monster<SirDorchiMonster>().ToMutable(), null)];

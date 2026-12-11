@@ -1,8 +1,91 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Texture2D" path="res://ChronoArk/images/characters/lucy_icon.png" id="1_icon"]
+[ext_resource type="SpineSkeletonDataResource" path="res://ChronoArk/scenes/spine/lucy.tres" id="1_lucy"]
 
-[node name="LucyIcon" type="TextureRect"]
-texture = ExtResource("1_icon")
+[sub_resource type="Shader" id="Shader_oct_mask"]
+code = "shader_type canvas_item;
+
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV);
+	// 柔和深蓝底色，与 STS2 左上角暗色八边形槽自然融合
+	vec2 d = UV - vec2(0.5, 0.46);
+	float glow = clamp(1.0 - length(d) * 1.45, 0.0, 1.0);
+	vec3 bg = vec3(0.11, 0.16, 0.22) + vec3(0.10, 0.18, 0.24) * glow;
+	vec3 rgb = mix(bg, tex.rgb, tex.a);
+
+	// 标准四对称抗锯齿八边形裁切，完美贴合左上角八边形框
+	vec2 p = abs(UV - vec2(0.5));
+	float box_d = max(p.x, p.y) - 0.48;
+	float diag_d = (p.x + p.y) - 0.77;
+	float sdf = max(box_d, diag_d);
+	float mask = 1.0 - smoothstep(-0.015, 0.015, sdf);
+
+	COLOR = vec4(rgb, mask);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oct_mask"]
+shader = SubResource("Shader_oct_mask")
+
+[sub_resource type="GDScript" id="GDScript_lucy_icon"]
+script/source = "extends Control
+
+@onready var _viewport: SubViewport = $HeadViewport
+@onready var _spine: SpineSprite = $HeadViewport/SpineHead
+@onready var _display: TextureRect = $PortraitDisplay
+
+func _ready() -> void:
+	if _display != null and _viewport != null:
+		_display.texture = _viewport.get_texture()
+	if _spine != null:
+		apply_skin(\"skin_1\")
+
+func apply_skin(skin_name: String) -> void:
+	if _spine == null:
+		return
+	var skel := _spine.get_skeleton()
+	if skel != null:
+		skel.set_skin_by_name(skin_name)
+		skel.set_slots_to_setup_pose()
+	var state := _spine.get_animation_state()
+	if state != null:
+		state.set_animation(\"standing\", true, 0)
+"
+
+[node name="LucyIcon" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_lucy_icon")
+
+[node name="HeadViewport" type="SubViewport" parent="."]
+transparent_bg = true
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(200, 200)
+render_target_update_mode = 4
+
+[node name="SpineHead" type="SpineSprite" parent="HeadViewport"]
+skeleton_data_res = ExtResource("1_lucy")
+preview_skin = "skin_1"
+preview_animation = "standing"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(102, 318)
+scale = Vector2(0.75, 0.75)
+
+[node name="PortraitDisplay" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_oct_mask")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5

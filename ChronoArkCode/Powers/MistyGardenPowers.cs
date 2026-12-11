@@ -1,6 +1,7 @@
 using ChronoArk.Cards.MistyGarden;
 using ChronoArk.Enchantments;
 using ChronoArk.Investigators;
+using ChronoArk.Monsters.MistyGarden;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -57,6 +58,19 @@ public sealed class TripleHedgehogPower : ModPowerTemplate
             return;
 
         await PowerCmd.Decrement(this);
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        if (oldOwner.IsAlive && oldOwner.Monster is TripleHedgehogMonster)
+        {
+            ChronoArk.Assets.ChronoArkAssetHelper.TrySwapMonsterVisuals(
+                oldOwner,
+                nameof(GrassHedgehogMonster),
+                195f);
+        }
+
+        return Task.CompletedTask;
     }
 }
 

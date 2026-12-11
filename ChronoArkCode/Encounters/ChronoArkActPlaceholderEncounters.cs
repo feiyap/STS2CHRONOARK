@@ -11,6 +11,41 @@ using STS2RitsuLib.Scaffolding.Content;
 namespace ChronoArk.Encounters;
 
 /// <summary>
+/// 正式 Boss 遭遇基类：接入自定义地图大头像（<c>*_map.png</c> + <c>*_map_outline.png</c>）
+/// 与顶栏/跑局历史小头像（<c>*_small.png</c> + <c>*_small_outline.png</c>）。
+/// </summary>
+public abstract class ChronoArkCustomBossEncounterBase : ModEncounterTemplate
+{
+    private const string BossIconRoot = $"{Entry.ResPath}/images/map/bosses";
+
+    protected abstract string BossIconSlug { get; }
+
+    public override RoomType RoomType => RoomType.Boss;
+
+    // 直接覆写 EncounterModel.BossNodePath（不走 CustomBossNodePath），
+    // 避免 RitsuLib 对无后缀前缀做 ResourceExists 校验而回退至原版占位路径。
+    public override string BossNodePath => $"{BossIconRoot}/{BossIconSlug}_map";
+
+    public override IEnumerable<string>? CustomMapNodeAssetPaths =>
+    [
+        $"{BossIconRoot}/{BossIconSlug}_map.png",
+        $"{BossIconRoot}/{BossIconSlug}_map_outline.png",
+        $"{BossIconRoot}/{BossIconSlug}_small.png",
+        $"{BossIconRoot}/{BossIconSlug}_small_outline.png"
+    ];
+
+    public override string? CustomRunHistoryIconPath => $"{BossIconRoot}/{BossIconSlug}_small.png";
+
+    public override string? CustomRunHistoryIconOutlinePath => $"{BossIconRoot}/{BossIconSlug}_small_outline.png";
+
+    public override IEnumerable<string>? CustomExtraAssetPaths =>
+    [
+        $"{BossIconRoot}/{BossIconSlug}_small.png",
+        $"{BossIconRoot}/{BossIconSlug}_small_outline.png"
+    ];
+}
+
+/// <summary>
 /// Boss 遭遇占位基类：复用指定原版 Boss 的地图节点图标与历史/顶栏图标资源，防止预加载缺失。
 /// </summary>
 public abstract class ChronoArkBossEncounterPlaceholderBase : ModEncounterTemplate

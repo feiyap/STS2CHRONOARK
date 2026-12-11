@@ -44,13 +44,13 @@ public sealed class LucyCharacter : ModCharacterTemplate<ChronoArkCardPool, Chro
             MerchantAnimPath: MerchantScenePath,
             RestSiteAnimPath: RestSiteScenePath),
         Ui: new CharacterUiAssetSet(
-            IconTexturePath: $"{ImageRoot}/lucy_icon.png",
-            IconOutlineTexturePath: $"{ImageRoot}/lucy_icon.png",
+            IconTexturePath: $"{ImageRoot}/lucy_portrait_icon.png",
+            IconOutlineTexturePath: $"{ImageRoot}/lucy_portrait_icon.png",
             IconPath: $"{SceneRoot}/lucy_icon.tscn",
             CharacterSelectBgPath: CharSelectBgScenePath,
             CharacterSelectIconPath: $"{ImageRoot}/lucy_select.png",
             CharacterSelectLockedIconPath: $"{ImageRoot}/lucy_select_locked.png",
-            MapMarkerPath: $"{ImageRoot}/lucy_icon.png"));
+            MapMarkerPath: $"{ImageRoot}/lucy_portrait_icon.png"));
 
     // 未覆盖的资源（如能量表盘、选人背景、多人手势、拖尾等）继续回退原版静默猎手。
     public override string? PlaceholderCharacterId => "silent";

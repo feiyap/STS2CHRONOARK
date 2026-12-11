@@ -1,13 +1,21 @@
 using ChronoArk.Characters;
 using ChronoArk.Investigators;
 using ChronoArk.Relics;
+using ChronoArk.Settings;
 using ChronoArk.UI;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.sts2.Core.Nodes.TopBar;
 using STS2RitsuLib.Patching.Models;
 using STS2RitsuLib.Utils;
 
@@ -193,5 +201,160 @@ public sealed class LucyNecklaceRightClickPatch : IPatchMethod
 
             InvestigatorSelectionOverlay.ShowRevive(owner);
         };
+    }
+}
+
+/// <summary>
+/// 同步左上角露西 Spine 小人头像的皮肤（默认 / 泳装 / 赌场），与当前局内露西所选皮肤保持一致。
+/// </summary>
+public sealed class LucyTopBarPortraitSkinPatch : IPatchMethod
+{
+    public static string PatchId => "chrono_ark_lucy_topbar_portrait_skin";
+    public static string Description => "Sync Lucy top-bar Spine head portrait skin with active DLC starter draw skin";
+    public static bool IsCritical => false;
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        new(typeof(NTopBarPortrait), nameof(NTopBarPortrait.Initialize), [typeof(Player)])
+    ];
+
+    public static void Postfix(NTopBarPortrait __instance, Player player)
+    {
+        if (player.Character is not LucyCharacter)
+            return;
+
+        var skinName = ChronoArkDlcHelper.GetEffectiveStarterDraw() switch
+        {
+            LucyStarterDrawKind.Snap => "Swim_Skin",
+            LucyStarterDrawKind.Showdown => "Casino_Skin",
+            _ => "skin_1"
+        };
+
+        var lucyIcon = __instance.GetNodeOrNull<Control>("LucyIcon");
+        if (lucyIcon == null || !GodotObject.IsInstanceValid(lucyIcon))
+            return;
+
+        if (lucyIcon.HasMethod("apply_skin"))
+        {
+            lucyIcon.CallDeferred("apply_skin", skinName);
+        }
+    }
+}
+
+/// <summary>
+/// 点击左上角露西头像（兼容覆盖在上层的 <see cref="NTopBarPortraitTip" /> 与底层 <see cref="NTopBarPortrait" />）
+/// 即可唤出或关闭调查员状态界面；进阶 0 未显示原版进阶提示时，悬停也补充提示可点击查看状态。
+/// </summary>
+public sealed class LucyTopBarPortraitClickPatch : IPatchMethod
+{
+    private static ulong _lastClickFrame = ulong.MaxValue;
+
+    public static string PatchId => "chrono_ark_lucy_topbar_portrait_click";
+    public static string Description => "Click top-left Lucy portrait to toggle InvestigatorStatusOverlay";
+    public static bool IsCritical => false;
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        new(typeof(NTopBar), nameof(NTopBar.Initialize), [typeof(IRunState)])
+    ];
+
+    public static void Postfix(NTopBar __instance, IRunState runState)
+    {
+        var player = LocalContext.GetMe(runState);
+        if (player == null)
+            return;
+
+        if (player.Character is not LucyCharacter && ChronoArkPartyService.GetNecklace(player) == null)
+            return;
+
+        void ToggleFromPortrait()
+        {
+            if (!RunManager.Instance.IsInProgress)
+                return;
+
+            var frame = Engine.GetProcessFrames();
+            if (_lastClickFrame == frame)
+                return;
+
+            _lastClickFrame = frame;
+            InvestigatorStatusOverlay.Toggle(player);
+        }
+
+        var hasVanillaTip = runState.AscensionLevel > 0
+            || (__instance.PortraitTip != null
+                && GodotObject.IsInstanceValid(__instance.PortraitTip)
+                && __instance.PortraitTip.FocusMode != Control.FocusModeEnum.None);
+
+        if (__instance.PortraitTip != null && GodotObject.IsInstanceValid(__instance.PortraitTip))
+        {
+            var tip = __instance.PortraitTip;
+            tip.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+            tip.Released += _ => ToggleFromPortrait();
+
+            // 进阶 0 原版不显示头像 HoverTip 时，悬停提示玩家可点击查看调查员状态。
+            tip.MouseEntered += () =>
+            {
+                if (!GodotObject.IsInstanceValid(tip) || hasVanillaTip)
+                    return;
+
+                var titleLoc = new LocString("static_hover_tips", "CHRONO_ARK_PORTRAIT_PARTY_STATUS.title");
+                var descLoc = new LocString("static_hover_tips", "CHRONO_ARK_PORTRAIT_PARTY_STATUS.description");
+                descLoc.Add("Hotkey", ChronoArkPartyHotkeyController.GetDisplayBinding());
+                var hoverTip = new HoverTip(titleLoc, descLoc);
+                NHoverTipSet.CreateAndShow(tip, hoverTip)
+                    ?.SetGlobalPosition(tip.GlobalPosition + new Vector2(0f, tip.Size.Y + 20f));
+            };
+            tip.MouseExited += () =>
+            {
+                if (GodotObject.IsInstanceValid(tip) && !hasVanillaTip)
+                {
+                    NHoverTipSet.Remove(tip);
+                }
+            };
+        }
+
+        if (__instance.Portrait != null && GodotObject.IsInstanceValid(__instance.Portrait))
+        {
+            var portrait = __instance.Portrait;
+            portrait.MouseFilter = Control.MouseFilterEnum.Pass;
+            portrait.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+            portrait.GuiInput += @event =>
+            {
+                if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                {
+                    ToggleFromPortrait();
+                }
+            };
+        }
+    }
+}
+
+/// <summary>
+/// 在 <see cref="NTopBar._Input" /> 阶段提前捕获调查员状态界面快捷键（默认 Tab），
+/// 防止 Godot GUI 焦点导航（ui_focus_next）抢先吞掉 Tab 键导致非战斗无法唤出界面。
+/// </summary>
+public sealed class LucyPartyStatusHotkeyInputPatch : IPatchMethod
+{
+    public static string PatchId => "chrono_ark_party_status_hotkey_input";
+    public static string Description => "Capture configured party status hotkey (default Tab) before UI focus steals it";
+    public static bool IsCritical => false;
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        new(typeof(NTopBar), nameof(NTopBar._Input), [typeof(InputEvent)])
+    ];
+
+    public static void Postfix(NTopBar __instance, InputEvent inputEvent)
+    {
+        if (inputEvent is not InputEventKey { Pressed: true } keyEvent || keyEvent.IsEcho())
+            return;
+
+        if (!ChronoArkPartyHotkeyController.MatchesKeyEvent(keyEvent))
+            return;
+
+        if (ChronoArkPartyHotkeyController.TryTriggerToggle())
+        {
+            __instance.GetViewport()?.SetInputAsHandled();
+        }
     }
 }

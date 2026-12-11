@@ -1,7 +1,11 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Godot;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using STS2RitsuLib.Scaffolding.Content;
 using STS2RitsuLib.Scaffolding.Godot;
 using STS2RitsuLib.Utils;
@@ -19,6 +23,15 @@ internal static class ChronoArkAssetHelper
     private const string RelicsRoot = $"{Entry.ResPath}/images/relics";
     private const string MonstersRoot = $"{Entry.ResPath}/images/monsters";
     private const string EventsRoot = $"{Entry.ResPath}/images/events";
+
+    private static readonly ConditionalWeakTable<Sprite2D, Tween> ActiveBreathTweens = new();
+
+    private static readonly MethodInfo? CreatureUpdateBoundsMethod = typeof(NCreature).GetMethod(
+        "UpdateBounds",
+        BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
+        binder: null,
+        types: [typeof(Node)],
+        modifiers: null);
 
     internal static CardAssetProfile Card(string cardClassName, CardType fallbackType)
     {
@@ -74,27 +87,61 @@ internal static class ChronoArkAssetHelper
     /// </summary>
     internal static NCreatureVisuals? CreateMonsterVisuals(string monsterClassName, float targetHeight = 320f)
     {
-        var path = $"{MonstersRoot}/{monsterClassName}.png";
-        if (!GodotResourcePath.ResourceExists(path))
-            return null;
-
-        Texture2D? texture = null;
-        try
-        {
-            texture = PreloadManager.Cache.GetTexture2D(path);
-        }
-        catch
-        {
-            texture = ResourceLoader.Load<Texture2D>(path);
-        }
-
+        var texture = LoadMonsterTexture(monsterClassName);
         if (texture == null)
             return null;
 
         var visualsRoot = RitsuGodotNodeFactories.CreateFromResource<NCreatureVisuals>(texture);
+        ApplyStaticMonsterTexture(visualsRoot, texture, targetHeight);
+        return visualsRoot;
+    }
+
+    /// <summary>
+    /// 运行时替换已生成静态怪物的立绘贴图、缩放、呼吸动画与受击/意图碰撞框（例如三叠草刺猬脱叠变为普通草刺猬）。
+    /// </summary>
+    internal static bool TrySwapMonsterVisuals(Creature? creature, string monsterClassName, float targetHeight = 320f)
+    {
+        if (creature == null)
+            return false;
+
+        var creatureNode = NCombatRoom.Instance?.GetCreatureNode(creature);
+        if (creatureNode == null || !GodotObject.IsInstanceValid(creatureNode))
+            return false;
+
+        var visuals = creatureNode.Visuals;
+        if (visuals == null || !GodotObject.IsInstanceValid(visuals))
+            return false;
+
+        var texture = LoadMonsterTexture(monsterClassName);
+        if (texture == null)
+            return false;
+
+        ApplyStaticMonsterTexture(visuals, texture, targetHeight);
+        RefreshCreatureBounds(creatureNode, visuals);
+        return true;
+    }
+
+    private static Texture2D? LoadMonsterTexture(string monsterClassName)
+    {
+        var path = $"{MonstersRoot}/{monsterClassName}.png";
+        if (!GodotResourcePath.ResourceExists(path))
+            return null;
+
+        try
+        {
+            return PreloadManager.Cache.GetTexture2D(path);
+        }
+        catch
+        {
+            return ResourceLoader.Load<Texture2D>(path);
+        }
+    }
+
+    private static void ApplyStaticMonsterTexture(NCreatureVisuals visualsRoot, Texture2D texture, float targetHeight)
+    {
         var texSize = texture.GetSize();
         if (texSize.Y <= 0f)
-            return visualsRoot;
+            return;
 
         var scaleFactor = targetHeight / texSize.Y;
         var scaledW = Math.Max(140f, texSize.X * scaleFactor);
@@ -102,26 +149,26 @@ internal static class ChronoArkAssetHelper
 
         if (visualsRoot.GetNodeOrNull<Sprite2D>("%Visuals") is { } sprite)
         {
+            KillBreathTween(sprite);
+            sprite.Texture = texture;
             sprite.Scale = new Vector2(scaleFactor, scaleFactor);
             sprite.Position = new Vector2(0f, -scaledH * 0.5f);
 
-            // 给静态敌方立绘加上轻柔呼吸缩放循环，避免画面僵硬。
-            sprite.TreeEntered += () =>
+            if (sprite.IsInsideTree())
             {
-                if (!GodotObject.IsInstanceValid(sprite))
-                    return;
+                StartBreathTween(sprite, scaleFactor);
+            }
+            else
+            {
+                var capturedScale = scaleFactor;
+                sprite.TreeEntered += () =>
+                {
+                    if (!GodotObject.IsInstanceValid(sprite))
+                        return;
 
-                var tween = sprite.CreateTween();
-                tween.SetLoops();
-                var baseScale = new Vector2(scaleFactor, scaleFactor);
-                var stretchedScale = new Vector2(scaleFactor * 1.018f, scaleFactor * 0.985f);
-                tween.TweenProperty(sprite, "scale", stretchedScale, 1.35)
-                    .SetTrans(Tween.TransitionType.Sine)
-                    .SetEase(Tween.EaseType.InOut);
-                tween.TweenProperty(sprite, "scale", baseScale, 1.35)
-                    .SetTrans(Tween.TransitionType.Sine)
-                    .SetEase(Tween.EaseType.InOut);
-            };
+                    StartBreathTween(sprite, capturedScale);
+                };
+            }
         }
 
         var boundsW = scaledW * 1.08f;
@@ -141,7 +188,58 @@ internal static class ChronoArkAssetHelper
         {
             center.Position = new Vector2(0f, -boundsH * 0.5f);
         }
+    }
 
-        return visualsRoot;
+    private static void KillBreathTween(Sprite2D sprite)
+    {
+        if (ActiveBreathTweens.TryGetValue(sprite, out var existing))
+        {
+            if (GodotObject.IsInstanceValid(existing))
+            {
+                existing.Kill();
+            }
+
+            ActiveBreathTweens.Remove(sprite);
+        }
+    }
+
+    private static void StartBreathTween(Sprite2D sprite, float scaleFactor)
+    {
+        KillBreathTween(sprite);
+
+        var tween = sprite.CreateTween();
+        tween.SetLoops();
+        var baseScale = new Vector2(scaleFactor, scaleFactor);
+        var stretchedScale = new Vector2(scaleFactor * 1.018f, scaleFactor * 0.985f);
+        tween.TweenProperty(sprite, "scale", stretchedScale, 1.35)
+            .SetTrans(Tween.TransitionType.Sine)
+            .SetEase(Tween.EaseType.InOut);
+        tween.TweenProperty(sprite, "scale", baseScale, 1.35)
+            .SetTrans(Tween.TransitionType.Sine)
+            .SetEase(Tween.EaseType.InOut);
+
+        ActiveBreathTweens.Add(sprite, tween);
+    }
+
+    private static void RefreshCreatureBounds(NCreature creatureNode, NCreatureVisuals visuals)
+    {
+        if (CreatureUpdateBoundsMethod == null)
+            return;
+
+        try
+        {
+            CreatureUpdateBoundsMethod.Invoke(creatureNode, [visuals]);
+            Callable.From(() =>
+            {
+                if (GodotObject.IsInstanceValid(creatureNode) && GodotObject.IsInstanceValid(visuals))
+                {
+                    CreatureUpdateBoundsMethod.Invoke(creatureNode, [visuals]);
+                }
+            }).CallDeferred();
+        }
+        catch (Exception ex)
+        {
+            Entry.Logger.Warn($"刷新怪物碰撞框失败: {ex.Message}");
+        }
     }
 }
